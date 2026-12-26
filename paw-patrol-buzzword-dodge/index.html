@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>PAW Patrol: AI Buzzword Dodge</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='13' font-size='13'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="PAW Patrol AI Buzzword Dodge playfield"></canvas>
+
+      <header id="hud">
+        <div id="stats">
+          <div id="score" class="pill">SCORE 0</div>
+          <div id="hi" class="pill">BEST 0</div>
+          <div id="combo" class="pill" hidden>COMBO x2</div>
+          <div id="powers"></div>
+        </div>
+        <div id="actions">
+          <button id="btn-sfx" class="btn" type="button" aria-pressed="false" aria-label="Toggle sound">
+            🔊 SOUND
+          </button>
+          <button id="btn-pause" class="btn" type="button" hidden aria-label="Pause">⏸ PAUSE</button>
+          <button id="btn-restart" class="btn" type="button" hidden aria-label="Restart">↻ RESTART</button>
+        </div>
+      </header>
+
+      <div id="pads" hidden>
+        <button id="pad-left" type="button" aria-label="Move left">◀</button>
+        <button id="pad-right" type="button" aria-label="Move right">▶</button>
+      </div>
+
+      <div id="overlay">
+        <div class="panel" id="panel-title">
+          <p class="kicker">Ryder needs you!</p>
+          <h1>PAW PATROL<small>AI BUZZWORD DODGE</small></h1>
+          <p class="tagline">“No buzzword is too big, no pup is too small!”</p>
+          <p id="title-hi" class="hi-line">BEST 0</p>
+
+          <p class="pick-label">Pick your pup</p>
+          <div id="pups" role="radiogroup" aria-label="Choose your pup"></div>
+          <p id="pup-role"></p>
+
+          <ul class="help">
+            <li class="bad">Dodge the AI buzzwords Mayor Humdinger's Buzzword-Bot drops!</li>
+            <li class="good">Grab Pup Treats, Golden Bones &amp; PAW Badges. Chain them for combos!</li>
+            <li class="good">Pup Pad power-ups: 🛡️ shield, 🧲 magnet, ⏳ slow-mo.</li>
+            <li>Drag, use ◀ ▶, or arrows / A D to move. One buzzword bonk ends the rescue (unless you're shielded).</li>
+          </ul>
+          <div class="row">
+            <button id="btn-start" type="button" class="btn primary">▶ START RESCUE</button>
+          </div>
+          <p class="small">P pause · M sound · R restart</p>
+        </div>
+
+        <div class="panel" id="panel-pause" hidden>
+          <p class="kicker">Paused</p>
+          <h2>Taking a pup nap 💤</h2>
+          <p id="pause-score" class="hi-line">SCORE 0</p>
+          <div class="row">
+            <button id="btn-resume" type="button" class="btn primary">RESUME</button>
+            <button id="btn-pause-restart" type="button" class="btn">RESTART</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-over" hidden>
+          <p class="kicker" id="over-kicker">Rescue over</p>
+          <h2 id="quip">PAW Patrol is on a roll!</h2>
+          <p id="killed" class="small"></p>
+          <div><span class="rank" id="rank">Pup in Training</span></div>
+          <canvas
+            id="over-pup"
+            width="160"
+            height="150"
+            style="width: 110px; height: 103px"
+            aria-hidden="true"
+          ></canvas>
+          <p id="final-score" class="hi-line">SCORE 0</p>
+          <p id="final-best" class="hi-line">BEST 0</p>
+          <p id="final-meta" class="small"></p>
+          <div class="row">
+            <button id="btn-again" type="button" class="btn primary">↻ TRY AGAIN</button>
+            <button id="btn-change" type="button" class="btn">🐾 CHANGE PUP</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <noscript>PAW Patrol AI Buzzword Dodge needs JavaScript. It runs from this file with no server.</noscript>
+    <!-- Classic scripts (no modules), loaded in order, so the game runs straight from file:// -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/render.js"></script>
+  <script defer src="js/game.js"></script>
+  </body>
+</html>

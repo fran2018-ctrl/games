@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>AI Buzzword Dodge</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%23140e22' width='16' height='16'/%3E%3Crect fill='%23ffe14a' x='4' y='2' width='8' height='6'/%3E%3Crect fill='%23140e22' x='6' y='4' width='1' height='2'/%3E%3Crect fill='%23140e22' x='9' y='4' width='1' height='2'/%3E%3Crect fill='%233ec8ff' x='3' y='9' width='10' height='5'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" width="320" height="480" aria-label="AI Buzzword Dodge playfield"></canvas>
+      <div id="scan"></div>
+      <div id="vignette"></div>
+
+      <header id="hud">
+        <div id="stats">
+          <div id="score">SCORE 000000</div>
+          <div id="hi">HI 000000</div>
+        </div>
+        <div id="actions">
+          <button id="btn-sfx" type="button" aria-pressed="false">SFX ON</button>
+          <button id="btn-pause" type="button" hidden>PAUSE</button>
+          <button id="btn-restart" type="button" hidden>RESTART</button>
+        </div>
+      </header>
+
+      <div id="pads" hidden>
+        <button id="pad-left" type="button" aria-label="Move left">&lt;</button>
+        <button id="pad-right" type="button" aria-label="Move right">&gt;</button>
+      </div>
+
+      <div id="overlay">
+        <div class="panel" id="panel-title">
+          <p class="kicker">ONE HIT. NO SEQUEL.</p>
+          <h1>AI Buzzword<br />Dodge</h1>
+          <p id="title-hi" class="hi-line">HI 000000</p>
+          <ul class="help">
+            <li>ARROWS OR A / D TO MOVE</li>
+            <li>DRAG, OR HOLD THE SIDE BUTTONS</li>
+            <li>DODGE THE FALLING WORDS</li>
+            <li class="green">CATCH GREEN no-code +250</li>
+            <li>SPEED CREEPS UP. ONE HIT ENDS IT.</li>
+            <li>P PAUSE · M MUTE · R RESTART</li>
+          </ul>
+          <div class="row">
+            <button id="btn-start" type="button" class="primary">START</button>
+          </div>
+          <p class="blink">PRESS START</p>
+        </div>
+
+        <div class="panel" id="panel-pause" hidden>
+          <p class="kicker">PAUSED</p>
+          <h2>HOLD YOUR QUESTIONS</h2>
+          <p id="pause-score">SCORE 000000</p>
+          <div class="row">
+            <button id="btn-resume" type="button" class="primary">RESUME</button>
+            <button id="btn-pause-restart" type="button">RESTART</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-over" hidden>
+          <p class="kicker" id="over-kicker">GAME OVER</p>
+          <h2 id="quip">THE DECK WINS</h2>
+          <p id="killed"></p>
+          <p id="final-score" class="hi-line">SCORE 000000</p>
+          <p id="final-best">HI 000000</p>
+          <p id="final-meta"></p>
+          <div class="row">
+            <button id="btn-again" type="button" class="primary">RESTART</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <noscript>AI Buzzword Dodge needs JavaScript. It still runs from this file with no server.</noscript>
+
+    <!-- Classic scripts (no modules), loaded in order, so the game runs straight from file:// -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/game.js"></script>
+  </body>
+</html>
