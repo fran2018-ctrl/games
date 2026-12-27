@@ -3,24 +3,43 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Christopher's Fairmont Christmas</title>
+    <title>Christopher's PAW Patrol Rescue</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='13' font-size='13'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="ui/styles.css" />
+    <link rel="stylesheet" href="backgrounds/chinese-new-year/styles.css" />
     <!-- Classic scripts (no modules) so the game also runs straight from file:// -->
-    <script defer src="js/config.js"></script>
-    <script defer src="js/characters.js"></script>
-    <script defer src="js/scene.js"></script>
-    <script defer src="js/audio.js"></script>
-    <script defer src="js/game.js"></script>
+    <script defer src="core/config.js"></script>
+    <script defer src="rendering/canvas.js"></script>
+    <script defer src="audio/presets.js"></script>
+    <script defer src="audio/speech.js"></script>
+    <script defer src="audio/playback.js"></script>
+    <script defer src="characters/christopher.js"></script>
+    <script defer src="characters/elise.js"></script>
+    <script defer src="characters/yeye.js"></script>
+    <script defer src="characters/nainai.js"></script>
+    <script defer src="characters/renderer.js"></script>
+    <script defer src="characters/catalog.js"></script>
+    <script defer src="backgrounds/adventure-bay/background.js"></script>
+    <script defer src="backgrounds/fairmont/background.js"></script>
+    <script defer src="backgrounds/chinese-new-year/background.js"></script>
+    <script defer src="actions/modes.js"></script>
+    <script defer src="actions/movement.js"></script>
+    <script defer src="actions/items.js"></script>
+    <script defer src="core/storage.js"></script>
+    <script defer src="rendering/effects.js"></script>
+    <script defer src="rendering/game.js"></script>
+    <script defer src="input/controls.js"></script>
+    <script defer src="core/engine.js"></script>
+    <script defer src="ui/menu.js"></script>
   </head>
   <body>
     <noscript
-      >Christopher's Fairmont Christmas needs JavaScript. It runs from this file with no server or internet.</noscript
+      >Christopher's PAW Patrol Rescue needs JavaScript. It runs from this file with no server or internet.</noscript
     >
 
     <div id="game" class="game" data-screen="title">
-      <!-- The hotel scene, characters and falling treats are drawn here -->
-      <canvas id="playfield" aria-label="Christopher's Fairmont Hotel Christmas playfield"></canvas>
+      <!-- The selected scene, characters and falling items are drawn here -->
+      <canvas id="playfield" aria-label="Christopher's PAW Patrol Rescue playfield"></canvas>
 
       <!-- Controls shown while playing -->
       <div id="play-controls" hidden>
@@ -28,8 +47,8 @@
           <button type="button" class="pill" data-action="mute" data-where="play" aria-label="Toggle sound">
             &#128266; SOUND
           </button>
-          <button type="button" class="pill pill-small" data-action="title" aria-label="Pick a new character">
-            &#128062; CHARACTERS
+          <button type="button" class="pill pill-small" data-action="title" aria-label="Choose a character and game options">
+            &#128062; OPTIONS
           </button>
         </div>
         <button type="button" id="pad-left" class="pad pad-left" aria-label="Move left">&#9664;</button>
@@ -49,16 +68,18 @@
           >
             &#128266;
           </button>
-          <div class="eyebrow">&#127876; PAW PATROL AT THE FAIRMONT HOTEL! &#127876;</div>
+          <div class="eyebrow">&#127876; PAW PATROL IS ON A ROLL! &#127876;</div>
           <div class="title-block">
             <div class="title-main">CHRISTOPHER'S</div>
-            <div class="title-sub">FAIRMONT HOTEL CHRISTMAS!</div>
+            <div class="title-sub">PAW PATROL RESCUE!</div>
           </div>
-          <div class="greeting">Merry Christmas, Christopher! Pick who plays!</div>
+          <div class="greeting">Hi Christopher! Pick who plays!</div>
 
-          <div id="pup-grid" class="pup-grid" role="radiogroup" aria-label="Choose who plays"></div>
+          <div id="game-options" class="game-options" role="group" aria-label="Game options"></div>
 
-          <div id="pup-says" class="pup-says"></div>
+          <div id="character-grid" class="character-grid" role="radiogroup" aria-label="Choose who plays"></div>
+
+          <div id="character-says" class="character-says"></div>
           <div class="section-label">PICK A GAME</div>
           <div id="mode-grid" class="mode-grid" role="radiogroup" aria-label="Choose a game"></div>
 
@@ -93,8 +114,8 @@
           <div id="done-sub" class="done-sub"></div>
           <div class="celebrate-buttons">
             <button type="button" class="again-button" data-tv="again" data-action="again">&#9654; PLAY AGAIN!</button>
-            <button type="button" class="newpup-button" data-tv="ctitle" data-action="ctitle">
-              &#128062; PICK A NEW PUP
+            <button type="button" class="newcharacter-button" data-tv="ctitle" data-action="ctitle">
+              &#128062; CHOOSE CHARACTER &amp; OPTIONS
             </button>
           </div>
         </div>

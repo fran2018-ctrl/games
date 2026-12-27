@@ -1,0 +1,104 @@
+/* ---------- Chinese New Year palette ---------- */
+.game[data-background="chinese-new-year"] {
+  --festival-red: #b51d31;
+  --festival-dark: #6b1328;
+  --festival-gold: #efc75e;
+  --festival-cream: #fff5df;
+  --festival-ink: #612033;
+}
+.game[data-background="chinese-new-year"] button {
+  border-color: var(--festival-dark);
+}
+.game[data-background="chinese-new-year"] .panel {
+  background: var(--festival-cream);
+  border-color: var(--festival-red);
+  outline-color: var(--festival-gold);
+}
+.game[data-background="chinese-new-year"] .title-main {
+  color: #f8d875;
+  -webkit-text-stroke-color: var(--festival-dark);
+  text-shadow: 0 3px 0 var(--festival-red);
+}
+.game[data-background="chinese-new-year"] .title-sub,
+.game[data-background="chinese-new-year"] .eyebrow,
+.game[data-background="chinese-new-year"] .section-label,
+.game[data-background="chinese-new-year"] .done-title {
+  color: var(--festival-red);
+}
+.game[data-background="chinese-new-year"] .title-sub,
+.game[data-background="chinese-new-year"] .done-title {
+  -webkit-text-stroke-color: var(--festival-dark);
+  text-shadow: 0 2px 0 var(--festival-gold);
+}
+.game[data-background="chinese-new-year"] .greeting {
+  border-color: var(--festival-gold);
+  background: #fff0d8;
+  color: var(--festival-dark);
+}
+.game[data-background="chinese-new-year"] .option-button,
+.game[data-background="chinese-new-year"] .character-card,
+.game[data-background="chinese-new-year"] .mode-card {
+  border-color: #e3c78b;
+  background: #fff8e9;
+  box-shadow: 0 3px 0 #c8a75d;
+  color: var(--festival-ink);
+}
+.game[data-background="chinese-new-year"] .character-card.selected,
+.game[data-background="chinese-new-year"] .mode-card.selected {
+  border-color: var(--festival-red);
+  background: #f5d36f;
+  box-shadow: 0 4px 0 var(--festival-dark);
+}
+.game[data-background="chinese-new-year"] .star {
+  border-color: var(--festival-dark);
+  color: var(--festival-red);
+}
+.game[data-background="chinese-new-year"] .character-card .star {
+  background: var(--festival-gold);
+}
+.game[data-background="chinese-new-year"] .character-role,
+.game[data-background="chinese-new-year"] .character-says,
+.game[data-background="chinese-new-year"] .hint,
+.game[data-background="chinese-new-year"] .done-sub {
+  color: var(--festival-dark);
+}
+.game[data-background="chinese-new-year"] .hint {
+  background: #fff5df;
+  border-color: #e3c78b;
+}
+.game[data-background="chinese-new-year"] .go-button,
+.game[data-background="chinese-new-year"] .newcharacter-button {
+  background: var(--festival-red);
+  border-color: var(--festival-gold);
+  box-shadow: 0 5px 0 var(--festival-dark);
+}
+.game[data-background="chinese-new-year"] .go-button {
+  box-shadow: 0 6px 0 var(--festival-dark), 0 0 0 3px var(--festival-gold);
+}
+.game[data-background="chinese-new-year"] .endless {
+  color: var(--festival-dark);
+  border-color: #c9a34f;
+}
+.game[data-background="chinese-new-year"] .switch {
+  background: #f4d98a;
+  border-color: #c9a34f;
+}
+.game[data-background="chinese-new-year"] .endless.on .switch {
+  background: var(--festival-red);
+  border-color: var(--festival-dark);
+}
+.game[data-background="chinese-new-year"] .option-label,
+.game[data-background="chinese-new-year"] .mode-desc,
+.game[data-background="chinese-new-year"] .tv-help {
+  color: #704753;
+}
+.game[data-background="chinese-new-year"] .done-line {
+  background: #f5d36f;
+  border-color: var(--festival-red);
+  color: var(--festival-dark);
+}
+.game[data-background="chinese-new-year"] .again-button {
+  background: #f5d36f;
+  color: var(--festival-dark);
+  box-shadow: 0 5px 0 var(--festival-dark);
+}

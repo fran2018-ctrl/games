@@ -1,22 +1,12 @@
 (function () {
   "use strict";
 
-  /* Shared namespace for all classic <script> files of this game. */
-  window.FairmontGame = window.FairmontGame || {};
+  // One Web Audio and speech helper. Sound style and preferred voice are independent of the background.
+  const { JINGLES, SOUND_STYLES, createSpeech } = window.PawPatrolGame;
 
-  // =====================================================================
-  // audio.js - Sound effects made with the Web Audio API (including the
-  // sleigh-bell jingles for Christopher, Elise, Yeye and Nainai) and the
-  // spoken voice: female British English (en-GB), preferring voices such as
-  // Google UK English Female, Serena, Kate or Martha and skipping male ones.
-  // =====================================================================
-  const { JINGLES } = window.FairmontGame;
-
-  /**
-   * Creates the sound + speech helpers for one game.
-   * @param {object} s the game state (uses s.muted and s.audio)
-   */
   function createAudio(s) {
+    const { speak, stopSpeaking } = createSpeech(s);
+    const palette = () => SOUND_STYLES[s.soundStyle].palette;
     function ensureAudio() {
       try {
         if (!s.audio) {
@@ -79,9 +69,15 @@
       }
     }
     function sfxBells(t0) {
+      if (palette() !== "christmas") return;
       [1318, 1760, 2093].forEach((f, i) => tone(f, t0 + i * 0.045, 0.22, 0.05, "sine"));
     }
     function sfxStart() {
+      if (palette() === "adventure") {
+        ensureAudio();
+        [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.09, 0.16, 0.13, "triangle"));
+        return;
+      }
       ensureAudio();
       [659, 659, 659].forEach((f, i) => tone(f, i * 0.16, 0.14, 0.12, "triangle"));
       [659, 784, 523, 587, 659].forEach((f, i) => tone(f, 0.5 + i * 0.12, 0.16, 0.12, "triangle"));
@@ -133,22 +129,24 @@
         tone(p[0] / 2, p[1], 0.26, 0.06, "sine");
         sfxBells(p[1]);
       });
-      [
-        [659, 1.95],
-        [659, 2.1],
-        [659, 2.25],
-        [659, 2.55],
-        [659, 2.7],
-        [659, 2.85],
-        [659, 3.15],
-        [784, 3.3],
-        [523, 3.45],
-        [587, 3.6],
-        [659, 3.75],
-      ].forEach((p) => {
-        tone(p[0], p[1], 0.2, 0.11, "triangle");
-        sfxBells(p[1]);
-      });
+      if (palette() === "christmas") {
+        [
+          [659, 1.95],
+          [659, 2.1],
+          [659, 2.25],
+          [659, 2.55],
+          [659, 2.7],
+          [659, 2.85],
+          [659, 3.15],
+          [784, 3.3],
+          [523, 3.45],
+          [587, 3.6],
+          [659, 3.75],
+        ].forEach((p) => {
+          tone(p[0], p[1], 0.2, 0.11, "triangle");
+          sfxBells(p[1]);
+        });
+      }
       [523, 659, 784].forEach((f) => tone(f, 1.2, 0.7, 0.09, "triangle"));
     }
     function sfxPup(id) {
@@ -157,48 +155,6 @@
       const type = id === "rubble" ? "square" : id === "skye" ? "sine" : "triangle";
       j.forEach((p) => tone(p[0], p[1], 0.18, 0.13, type));
       if (id === "christopher" || id === "elise" || id === "yeye" || id === "nainai") sfxBells(0.45);
-    }
-    function speak(text, queue) {
-      if (s.muted) return;
-      try {
-        if (!("speechSynthesis" in window)) return;
-        if (!queue) window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "en-GB";
-        u.rate = 0.94;
-        u.pitch = 1.06;
-        u.volume = 1;
-        const vs = window.speechSynthesis.getVoices() || [];
-        const isUk = (x) => /en[-_]GB/i.test(x.lang) || /uk english|british/i.test(x.name);
-        const isMale = (x) =>
-          /\b(male|daniel|arthur|oliver|malcolm|george|ryan|thomas|eddy|reed|rocko|grandpa|albert|fred|ralph)\b/i.test(
-            x.name,
-          );
-        const v =
-          vs.find((x) => isUk(x) && /google uk english female/i.test(x.name)) ||
-          vs.find(
-            (x) => isUk(x) && /\b(serena|kate|martha|stephanie|sonia|libby|maisie|hazel|susan|female)\b/i.test(x.name),
-          ) ||
-          vs.find((x) => isUk(x) && !isMale(x)) ||
-          vs.find(
-            (x) =>
-              /^en/i.test(x.lang) &&
-              /\b(serena|kate|martha|samantha|karen|moira|tessa|victoria|female)\b/i.test(x.name),
-          ) ||
-          vs.find((x) => isUk(x)) ||
-          vs.find((x) => /^en/i.test(x.lang));
-        if (v) u.voice = v;
-        window.speechSynthesis.speak(u);
-      } catch (e) {
-        void e;
-      }
-    }
-    function stopSpeaking() {
-      try {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      } catch (e) {
-        void e;
-      }
     }
     return {
       ensureAudio,
@@ -221,5 +177,5 @@
     };
   }
 
-  window.FairmontGame.createAudio = createAudio;
+  Object.assign(window.PawPatrolGame, { createAudio });
 })();

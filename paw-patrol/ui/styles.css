@@ -1,6 +1,6 @@
 /* =====================================================================
-   styles.css - Look of Christopher's Fairmont Christmas.
-   --k is a scale factor set by js/game.js for big screens (Smart TVs).
+   Shared PAW Patrol menus, based on the Fairmont layout.
+   --k is a scale factor set by ui/menu.js for big screens (Smart TVs).
    ===================================================================== */
 
 html,
@@ -163,7 +163,45 @@ button {
   width: var(--card-w, min(100%, 520px));
   outline-offset: -1px;
   padding: calc(12px * var(--k)) calc(12px * var(--k)) calc(10px * var(--k));
+  gap: calc(5px * var(--k));
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.title-panel > * {
+  flex-shrink: 0;
+}
+.game[data-background="adventure-bay"] .panel {
+  border-color: #1f4fa3;
+  outline-color: #ffd93b;
+}
+.game-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: calc(6px * var(--k));
+  width: 100%;
+}
+.option-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: calc(6px * var(--k)) 4px;
+  min-width: 0;
+  border-width: 2px;
+  border-radius: 12px;
+  background: #eef4ff;
+  color: #0d3b66;
+  text-align: center;
+}
+.option-label {
+  font-size: calc(10px * var(--k));
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #34527a;
+}
+.option-value {
+  font-size: calc(12px * var(--k));
+  line-height: 1.2;
 }
 
 .mute-corner {
@@ -180,6 +218,8 @@ button {
   font-weight: 900;
   font-size: calc(13px * var(--k));
   letter-spacing: 0.5px;
+  padding: 0 24px 0 38px;
+  text-align: center;
 }
 
 .title-block {
@@ -215,13 +255,13 @@ button {
 }
 
 /* ---------- Character cards: 5 x 2 grid ---------- */
-.pup-grid {
+.character-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: calc(6px * var(--k));
   width: 100%;
 }
-.pup-card {
+.character-card {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -235,7 +275,7 @@ button {
   box-shadow: 0 3px 0 #9fb8d6;
   color: #0d3b66;
 }
-.pup-card.selected {
+.character-card.selected {
   border-color: #f2b400;
   border-width: 4px;
   background: #ffe27a;
@@ -255,7 +295,7 @@ button {
   border: 2px solid #0d3b66;
   color: #d6282f;
 }
-.pup-card .star {
+.character-card .star {
   background: #ffd93b;
 }
 .mode-card .star {
@@ -269,24 +309,24 @@ button {
   display: block;
 }
 
-.pup-name {
+.character-name {
   font-size: calc(13px * var(--k));
   font-weight: 900;
   line-height: 1.1;
 }
-.pup-role {
+.character-role {
   font-size: calc(10px * var(--k));
   font-weight: 800;
   color: #7a1f2b;
   line-height: 1.1;
 }
 
-.pup-says {
+.character-says {
   color: #0d3b66;
   font-weight: 800;
-  font-size: calc(18px * var(--k));
+  font-size: calc(16px * var(--k));
   text-align: center;
-  min-height: calc(44px * var(--k));
+  min-height: calc(32px * var(--k));
   display: flex;
   align-items: center;
 }
@@ -465,7 +505,7 @@ button {
 .big .again-button {
   font-size: calc(20px * var(--k));
 }
-.newpup-button {
+.newcharacter-button {
   background: #3aa0ff;
   color: #ffffff;
   font-size: 18px;
@@ -473,6 +513,6 @@ button {
   border-radius: 20px;
   box-shadow: 0 5px 0 #0d3b66;
 }
-.big .newpup-button {
+.big .newcharacter-button {
   font-size: calc(18px * var(--k));
 }
