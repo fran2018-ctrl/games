@@ -5,21 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Christopher's PAW Patrol Rescue</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='13' font-size='13'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="css/styles.css" />
-    <link rel="stylesheet" href="css/backgrounds/chinese-new-year.css" />
+    <link rel="stylesheet" href="ui/styles.css" />
+    <link rel="stylesheet" href="backgrounds/chinese-new-year/styles.css" />
     <!-- Classic scripts (no modules) so the game also runs straight from file:// -->
-    <script defer src="js/config.js"></script>
-    <script defer src="js/characters.js"></script>
-    <script defer src="js/backgrounds/adventure-bay.js"></script>
-    <script defer src="js/backgrounds/fairmont.js"></script>
-    <script defer src="js/backgrounds/chinese-new-year.js"></script>
-    <script defer src="js/storage.js"></script>
-    <script defer src="js/audio.js"></script>
-    <script defer src="js/modes.js"></script>
-    <script defer src="js/render.js"></script>
-    <script defer src="js/input.js"></script>
-    <script defer src="js/engine.js"></script>
-    <script defer src="js/ui.js"></script>
+    <script defer src="core/config.js"></script>
+    <script defer src="rendering/canvas.js"></script>
+    <script defer src="audio/presets.js"></script>
+    <script defer src="audio/speech.js"></script>
+    <script defer src="audio/playback.js"></script>
+    <script defer src="characters/christopher.js"></script>
+    <script defer src="characters/elise.js"></script>
+    <script defer src="characters/yeye.js"></script>
+    <script defer src="characters/nainai.js"></script>
+    <script defer src="characters/renderer.js"></script>
+    <script defer src="characters/catalog.js"></script>
+    <script defer src="backgrounds/adventure-bay/background.js"></script>
+    <script defer src="backgrounds/fairmont/background.js"></script>
+    <script defer src="backgrounds/chinese-new-year/background.js"></script>
+    <script defer src="actions/modes.js"></script>
+    <script defer src="actions/movement.js"></script>
+    <script defer src="actions/items.js"></script>
+    <script defer src="core/storage.js"></script>
+    <script defer src="rendering/effects.js"></script>
+    <script defer src="rendering/game.js"></script>
+    <script defer src="input/controls.js"></script>
+    <script defer src="core/engine.js"></script>
+    <script defer src="ui/menu.js"></script>
   </head>
   <body>
     <noscript

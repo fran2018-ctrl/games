@@ -5,8 +5,7 @@ const assert = require('node:assert/strict');
 
 // Exercise the real modules with a deterministic clock and in-memory browser APIs.
 // This keeps rule and migration regressions runnable without a browser dependency.
-module.exports = function check(root) {
-  const dir = path.join(root, 'christophers-paw-patrol');
+module.exports = function check(dir) {
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   const files = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(m => m[1]);
   const results = [];
@@ -63,7 +62,7 @@ module.exports = function check(root) {
   for (const file of files) {
     const source=fs.readFileSync(path.join(dir,file),'utf8');
     new vm.Script(source,{filename:file});
-    if (!file.endsWith('/ui.js')) vm.runInContext(source,ctx,{filename:file});
+    if (file !== 'ui/menu.js') vm.runInContext(source,ctx,{filename:file});
   }
   const game = win.PawPatrolGame;
   const instance=game.createGame(canvas,()=>{},()=>{});
@@ -113,8 +112,9 @@ module.exports = function check(root) {
       game.drawPortrait({dataset:{w:220,h:200},getContext:()=>context2d},s,id);
     const voice=s.voice,sound=s.soundStyle;
     api.chooseGame('classic');api.start();
-    s.items=Array.from({length:game.GOAL},()=>item());advance(850);
+    s.items=Array.from({length:game.GOAL},()=>item());advance(1200);
     assert.equal(s.caught,game.GOAL);assert.equal(s.screen,'celebrate');
+    assert(s.parts.some((particle) => particle.grav === 50), 'Celebration fireworks did not run');
     api.title();api.chooseGame('spell');api.start();
     s.items=[item({kind:'letter',letter:'Z'})];advance(32);
     assert.equal(s.spellIdx,0);assert(s.items[0].bumpCool>0);
@@ -126,7 +126,7 @@ module.exports = function check(root) {
     s.items=Array.from({length:game.COLOR_GOAL},()=>item({kind:'color',color:s.color,shape:scene.colorShapes[0]}));
     advance(950);assert.equal(s.colorCount,game.COLOR_GOAL);assert.equal(s.screen,'celebrate');
     assert.equal(s.voice,voice);assert.equal(s.soundStyle,sound);
-    results.push(background+': all ten characters, all item artwork, three modes, wrong catches and celebrations.');
+    results.push(background+': all ten characters, all item artwork, three modes, wrong catches and celebration fireworks.');
   }
   api.title();api.chooseGame('classic');api.endless();api.start();
   s.items=Array.from({length:11},()=>item());advance(850);

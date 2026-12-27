@@ -20,7 +20,7 @@
       const click = (selector) => frame.contentDocument.querySelector(selector).click();
       const check = (name) => { results.push(name); output.textContent = results.join("\n"); };
 
-      async function load(url = "../christophers-paw-patrol/index.html") {
+      async function load(url = "../index.html") {
         await new Promise((resolve) => { frame.onload = resolve; frame.src = url; });
         win = frame.contentWindow;
         win.addEventListener("error", (event) => errors.push(event.message));
@@ -75,8 +75,9 @@
             scene.drawItem(ctx, state, item({ kind, color: "blue", letter: "C", shape: scene.colorShapes[0] }));
           }
           state.items = Array.from({ length: game.GOAL }, () => item());
-          await sleep(850);
+          await sleep(1200);
           assert(state.caught === game.GOAL && state.screen === "celebrate", background + ": Classic completion failed");
+          assert(state.parts.some((particle) => particle.grav === 50), "Celebration fireworks did not run");
           check("PASS: " + background + " — characters, item artwork and Classic completion");
 
           api.title();
@@ -153,9 +154,9 @@
         assert(frame.contentDocument.activeElement !== option, "Remote arrow did not move menu focus");
         check("PASS: returning to options cancels round timers; remote arrows navigate the menu");
 
-        await load("../christophers-fairmont-christmas/index.html");
-        assert(state.background === "fairmont" && win.location.pathname.includes("christophers-paw-patrol"), "Old Fairmont link failed");
-        check("PASS: old Fairmont URL opens the combined game with Christmas selected");
+        await load("../index.html?background=fairmont");
+        assert(state.background === "fairmont" && win.location.pathname.includes("/paw-patrol/"), "Fairmont background link failed");
+        check("PASS: Fairmont background link opens the game with Christmas selected");
         assert(errors.length === 0, errors.join("\n"));
         document.body.dataset.status = "passed";
         output.textContent = results.join("\n") + "\nALL CHECKS PASSED";

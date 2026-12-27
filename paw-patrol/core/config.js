@@ -27,40 +27,12 @@
 
   const SAVE_KEY = "christophers-paw-patrol-v2";
   const BACKGROUNDS = {};
-  const SOUND_STYLES = {
-    adventure: { label: "Adventure jingles", palette: "adventure" },
-    christmas: { label: "Christmas jingles", palette: "christmas" },
-    // lfang/v2 used the same notes as Fairmont, with a different label and speech preset.
-    "new-year": { label: "New Year chimes", palette: "christmas" },
-  };
-  const VOICES = {
-    british: {
-      label: "British English", lang: "en-GB", rate: 0.94, pitch: 1.06,
-      preferred: /google uk english female|serena|kate|martha|sonia|libby|female/i,
-    },
-    american: {
-      label: "American English", lang: "en-US", rate: 0.95, pitch: 1.25,
-      preferred: /samantha|female|google us english/i,
-    },
-    gentle: {
-      label: "British English (gentle)", lang: "en-GB", rate: 0.9, pitch: 1.0,
-      preferred: /google uk english female|sonia|serena|kate|martha|hazel/i,
-    },
-  };
+  const SOUND_STYLES = {};
+  const VOICES = {};
   const OPTIONS = {
     background: { label: "Background", choices: BACKGROUNDS },
     soundStyle: { label: "Sounds", choices: SOUND_STYLES },
     voice: { label: "Voice", choices: VOICES },
-  };
-  const MODES = [
-    ["classic", "CLASSIC", "Catch " + GOAL + " treats"],
-    ["spell", "SPELL NAME", NAME_LETTERS.slice(0, 5).join("-") + "…"],
-    ["color", "COLOR MATCH", "Find the colors"],
-  ];
-  const MODE_SAYS = {
-    classic: "Classic rescue! Catch " + GOAL + " treats!",
-    spell: "Spell your name, " + NAME + "!",
-    color: "Color match! Find the colors!",
   };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -73,6 +45,6 @@
   Object.assign(window.PawPatrolGame, {
     FONT, OUTL, NAME, GOAL, BADGE_EVERY, COLOR_GOAL, NAME_LETTERS, ALPHABET, LETTER_COLORS, COLORS,
     COLOR_KEYS, COUNT_WORDS, COUNT_LOWER, SAVE_KEY, BACKGROUNDS, SOUND_STYLES, VOICES, OPTIONS,
-    MODES, MODE_SAYS, clamp, pick, letterColor, characterScale, groundY, spawnY, itemRadius
+    clamp, pick, letterColor, characterScale, groundY, spawnY, itemRadius
   });
 })();

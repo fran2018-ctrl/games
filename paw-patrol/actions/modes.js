@@ -7,6 +7,17 @@
     COUNT_LOWER, BACKGROUNDS, groundY, spawnY, pick, letterColor
   } = window.PawPatrolGame;
 
+  const MODES = [
+    ["classic", "CLASSIC", "Catch " + GOAL + " treats"],
+    ["spell", "SPELL NAME", NAME_LETTERS.slice(0, 5).join("-") + "…"],
+    ["color", "COLOR MATCH", "Find the colors"],
+  ];
+  const MODE_SAYS = {
+    classic: "Classic rescue! Catch " + GOAL + " treats!",
+    spell: "Spell your name, " + NAME + "!",
+    color: "Color match! Find the colors!",
+  };
+
   function createModes(s, actions) {
     const { clearTimers, sync, spawnItem, burst, confettiBurst, floatPush, showBanner,
       persist, later, celebrate, audio } = actions;
@@ -279,5 +290,5 @@
     return { start: startMission, collect, learningCollect, update };
   }
 
-  Object.assign(window.PawPatrolGame, { createModes });
+  Object.assign(window.PawPatrolGame, { MODES, MODE_SAYS, createModes });
 })();

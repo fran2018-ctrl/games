@@ -2,9 +2,10 @@
   "use strict";
 
   // One Web Audio and speech helper. Sound style and preferred voice are independent of the background.
-  const { JINGLES, VOICES, SOUND_STYLES } = window.PawPatrolGame;
+  const { JINGLES, SOUND_STYLES, createSpeech } = window.PawPatrolGame;
 
   function createAudio(s) {
+    const { speak, stopSpeaking } = createSpeech(s);
     const palette = () => SOUND_STYLES[s.soundStyle].palette;
     function ensureAudio() {
       try {
@@ -154,34 +155,6 @@
       const type = id === "rubble" ? "square" : id === "skye" ? "sine" : "triangle";
       j.forEach((p) => tone(p[0], p[1], 0.18, 0.13, type));
       if (id === "christopher" || id === "elise" || id === "yeye" || id === "nainai") sfxBells(0.45);
-    }
-    function speak(text, queue) {
-      if (s.muted) return;
-      try {
-        if (!("speechSynthesis" in window)) return;
-        if (!queue) window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        const settings = VOICES[s.voice];
-        u.lang = settings.lang;
-        u.rate = settings.rate;
-        u.pitch = settings.pitch;
-        u.volume = 1;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const matchesLanguage = (v) => v.lang.toLowerCase().replace("_", "-") === settings.lang.toLowerCase();
-        const voice = voices.find((v) => matchesLanguage(v) && settings.preferred.test(v.name)) ||
-          voices.find(matchesLanguage) || voices.find((v) => /^en/i.test(v.lang));
-        if (voice) u.voice = voice;
-        window.speechSynthesis.speak(u);
-      } catch (e) {
-        void e;
-      }
-    }
-    function stopSpeaking() {
-      try {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      } catch (e) {
-        void e;
-      }
     }
     return {
       ensureAudio,
