@@ -85,8 +85,22 @@ module.exports = function check(root) {
   assert.equal(s.badges,8);assert.equal(s.mission,4);assert.equal(s.character,'rocky');
   assert.equal(game.loadSave().badges,8);
   results.push('Saved progress imports once, adds badges and retains highest mission.');
+  const festival = game.BACKGROUNDS['chinese-new-year'];
+  const fairmont = game.BACKGROUNDS.fairmont;
+  for (const shared of ['good', 'silly', 'drawItem', 'init', 'update']) {
+    assert.equal(festival[shared], fairmont[shared], 'Festival duplicated ' + shared);
+  }
+  assert.notEqual(festival.draw, fairmont.draw);
+  assert.equal(Object.keys(festival.greetings).length, game.CHARACTERS.length);
+  for (const [W, H] of [[320, 568], [390, 844], [1920, 1080]]) {
+    const preview = { ...s, W, H, scene: {} };
+    festival.init(preview);
+    festival.update(preview, 0.016);
+    festival.draw(context2d, preview);
+  }
+  results.push('Chinese New Year supplies its own scenery and greetings while reusing items and particle callbacks.');
   for(const background of Object.keys(game.BACKGROUNDS)){
-    api.title();if(s.background!==background)api.cycleOption('background');
+    api.title();while(s.background!==background)api.cycleOption('background');
     const scene=game.BACKGROUNDS[background];
     for(const character of game.CHARACTERS){
       api.chooseCharacter(character.id);
@@ -136,6 +150,13 @@ module.exports = function check(root) {
   const voice=s.voice,sound=s.soundStyle,badges=s.badges;
   api.cycleOption('background');
   const save=game.loadSave();assert.equal(save.voice,voice);assert.equal(save.soundStyle,sound);assert.equal(save.badges,badges);
+  while(s.background !== 'chinese-new-year') api.cycleOption('background');
+  while(s.soundStyle !== 'new-year') api.cycleOption('soundStyle');
+  while(s.voice !== 'gentle') api.cycleOption('voice');
+  const festivalSave = game.loadSave();
+  assert.equal(festivalSave.background, 'chinese-new-year');
+  assert.equal(festivalSave.soundStyle, 'new-year');
+  assert.equal(festivalSave.voice, 'gentle');
   win.location.search='?background=fairmont';assert.equal(game.loadSave().background,'fairmont');
   instance.dispose();assert.equal(frames.size,0);assert.equal(timers.size,0);
   for(const listeners of win.listeners.values())assert.equal(listeners.size,0);
@@ -170,7 +191,8 @@ module.exports = function check(root) {
     assert.equal(tones, mutedAt, 'Mute allowed sound playback');
   }
   assert(paletteCounts.christmas > paletteCounts.adventure, 'Christmas bells were not applied');
-  results.push('Both existing sound palettes play through the shared helper and respect mute.');
+  assert.equal(paletteCounts['new-year'], paletteCounts.christmas, 'New Year should reuse its source jingle palette');
+  results.push('All sound styles play through the shared helper and respect mute; New Year reuses the Fairmont palette.');
 
   const speech=[];
   win.speechSynthesis={getVoices:()=>[{lang:'en-GB',name:'Kate'},{lang:'en-US',name:'Samantha'}],cancel(){},speak:u=>speech.push(u)};
@@ -178,8 +200,10 @@ module.exports = function check(root) {
   for(const voiceId of Object.keys(game.VOICES)){
     const audio=game.createAudio({muted:false,voice:voiceId,soundStyle:'adventure'});
     audio.speak('Hello');assert.equal(speech.at(-1).lang,game.VOICES[voiceId].lang);
+    assert.equal(speech.at(-1).rate, game.VOICES[voiceId].rate);
+    assert.equal(speech.at(-1).pitch, game.VOICES[voiceId].pitch);
   }
-  results.push('Both speech options use the requested language and preferred available voice.');
+  results.push('All speech options use the requested language, rate and pitch, including the gentle British preset.');
   return {passed:true,checks:results};
 };
 

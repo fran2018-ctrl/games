@@ -2,9 +2,10 @@
   "use strict";
 
   // One Web Audio and speech helper. Sound style and preferred voice are independent of the background.
-  const { JINGLES, VOICES } = window.PawPatrolGame;
+  const { JINGLES, VOICES, SOUND_STYLES } = window.PawPatrolGame;
 
   function createAudio(s) {
+    const palette = () => SOUND_STYLES[s.soundStyle].palette;
     function ensureAudio() {
       try {
         if (!s.audio) {
@@ -67,11 +68,11 @@
       }
     }
     function sfxBells(t0) {
-      if (s.soundStyle !== "christmas") return;
+      if (palette() !== "christmas") return;
       [1318, 1760, 2093].forEach((f, i) => tone(f, t0 + i * 0.045, 0.22, 0.05, "sine"));
     }
     function sfxStart() {
-      if (s.soundStyle === "adventure") {
+      if (palette() === "adventure") {
         ensureAudio();
         [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.09, 0.16, 0.13, "triangle"));
         return;
@@ -127,7 +128,7 @@
         tone(p[0] / 2, p[1], 0.26, 0.06, "sine");
         sfxBells(p[1]);
       });
-      if (s.soundStyle === "christmas") {
+      if (palette() === "christmas") {
         [
           [659, 1.95],
           [659, 2.1],

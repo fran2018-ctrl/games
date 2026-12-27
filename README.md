@@ -2,7 +2,7 @@
 
 Three browser games and a menu page. Everything is plain HTML, CSS and classic JavaScript, with **no build step or internet connection required**.
 
-Christopher's PAW Patrol Rescue combines the former Adventure Bay and Fairmont Christmas games. Pick a background, sound style and preferred voice on its title screen; each option button cycles through the available choices. All ten characters and all three game modes work with either background. The old Fairmont URL opens this game with Christmas selected.
+Christopher's PAW Patrol Rescue combines the former Adventure Bay and Fairmont Christmas games. Pick a background, sound style and preferred voice on its title screen; each option button cycles through the available choices. All ten characters and all three game modes work with every background, including the Chinese New Year festival extracted from `lfang/v2`. The old Fairmont URL opens this game with Christmas selected.
 
 ## Folder structure
 
@@ -14,12 +14,14 @@ games/
 ├── christophers-paw-patrol/
 │   ├── index.html                     Shared game page and script loading order
 │   ├── css/styles.css                 Fairmont-style menus and responsive layout
+│   ├── css/backgrounds/               Background-specific menu palettes
 │   └── js/
 │       ├── config.js                  Goals, colors, mode labels and option registries
 │       ├── characters.js              All ten characters, artwork, drawing helpers and jingles
 │       ├── backgrounds/
 │       │   ├── adventure-bay.js       Adventure Bay scenery and item artwork
-│       │   └── fairmont.js            Hotel, Christmas scenery and item artwork
+│       │   ├── fairmont.js            Hotel, Christmas scenery and item artwork
+│       │   └── chinese-new-year.js    Lanterns, pagoda, blossoms and festival fireworks
 │       ├── storage.js                 Saved options / progress and import of the two old saves
 │       ├── audio.js                   Shared Web Audio effects and speech
 │       ├── modes.js                   Classic, spelling and color-matching rules
@@ -45,6 +47,7 @@ The paths below are relative to `christophers-paw-patrol/`.
 | Player name, goals, colors, mode labels or voice preferences | `js/config.js` |
 | Character names, default greetings, colors, artwork or selection jingles | `js/characters.js` |
 | Background artwork, holiday outfits, item weights / artwork or themed greetings | `js/backgrounds/<background>.js` |
+| Background-specific menu palette | `css/backgrounds/<background>.css` |
 | Sound effects, sound styles or speech playback | `js/audio.js` |
 | Game rules, learning prompts, badges or round completion | `js/modes.js` |
 | Movement speed, collisions or game lifecycle | `js/engine.js` |
@@ -64,7 +67,9 @@ The background, sound style, voice and character are independent fields on that 
 
 ### Adding a background
 
-Use one of the existing background files as a reference. Register a new entry in `PawPatrolGame.BACKGROUNDS` and load that file before `storage.js` in the entry page. The Background button automatically includes it.
+Use one of the existing background files as a reference. Register a new entry in `PawPatrolGame.BACKGROUNDS` and load that file before `storage.js` in the entry page. The Background button automatically includes it. Load any background-specific CSS from the entry page, and scope its selectors under `.game[data-background="<id>"]` so switching backgrounds restores the other palettes.
+
+The Chinese New Year module reuses Fairmont's item definitions, item renderer, and particle initialization / update callbacks. Only its festival scenery, greetings and menu palette are separate; adding it does not duplicate characters, physics or game modes.
 
 A background supplies:
 
@@ -80,7 +85,7 @@ Backgrounds reuse the character library and cannot change the catching / learnin
 
 ### Audio and saved progress
 
-The Sounds button selects the two existing synthesized jingle styles. The Voice button requests British or American English using voices available on the device. Sound effects, speech and mute use the same helper across backgrounds; there is no continuous soundtrack. Add a sound style's label in `config.js` and its playback behavior in `audio.js`.
+The Sounds button selects Adventure jingles, Christmas jingles or New Year chimes. New Year chimes reuse the Christmas notes, matching the standalone `lfang/v2` version. The Voice button requests British English, American English or the slower British preset from that version (rate 0.9, pitch 1.0), using voices available on the device. Sound effects, speech and mute use the same helper across backgrounds; there is no continuous soundtrack. Sound styles in `config.js` point to an audio palette. Styles can share a palette without duplicating playback code; new playback behavior belongs in `audio.js`.
 
 The combined save key is `christophers-paw-patrol-v2`. On first use, `storage.js` imports saved choices from the old games, adds their earned badges and retains the higher mission number. It leaves the old save keys intact. Subsequent loads use the combined save. The legacy Fairmont link overrides the selected background while retaining saved sound and voice choices.
 
@@ -88,7 +93,7 @@ The combined save key is `christophers-paw-patrol-v2`. On first use, `storage.js
 
 Run `node tests/paw-patrol.cjs` for deterministic checks of the engine, rendering calls, modes, inputs, speech preferences and saved-progress migration. These use in-memory canvas / browser stubs and do not change your saves.
 
-Start the local server below, then open `http://localhost:8000/tests/paw-patrol.html`. The page checks both backgrounds and all three modes, wrong catches, Endless Play, independent options, character selection, input behavior, timer cleanup, saved-progress import and the old Fairmont URL. It temporarily uses the game's save keys and restores their previous values after the run; let the checks finish before closing the page.
+Start the local server below, then open `http://localhost:8000/tests/paw-patrol.html`. The page checks every registered background and all three modes, wrong catches, Endless Play, independent options, character selection, input behavior, timer cleanup, saved-progress import and the old Fairmont URL. It temporarily uses the game's save keys and restores their previous values after the run; let the checks finish before closing the page.
 
 ## Play on this computer
 

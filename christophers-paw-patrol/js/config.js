@@ -28,8 +28,10 @@
   const SAVE_KEY = "christophers-paw-patrol-v2";
   const BACKGROUNDS = {};
   const SOUND_STYLES = {
-    adventure: { label: "Adventure jingles" },
-    christmas: { label: "Christmas jingles" },
+    adventure: { label: "Adventure jingles", palette: "adventure" },
+    christmas: { label: "Christmas jingles", palette: "christmas" },
+    // lfang/v2 used the same notes as Fairmont, with a different label and speech preset.
+    "new-year": { label: "New Year chimes", palette: "christmas" },
   };
   const VOICES = {
     british: {
@@ -39,6 +41,10 @@
     american: {
       label: "American English", lang: "en-US", rate: 0.95, pitch: 1.25,
       preferred: /samantha|female|google us english/i,
+    },
+    gentle: {
+      label: "British English (gentle)", lang: "en-GB", rate: 0.9, pitch: 1.0,
+      preferred: /google uk english female|sonia|serena|kate|martha|hazel/i,
     },
   };
   const OPTIONS = {

@@ -60,7 +60,7 @@
 
         for (const background of Object.keys(game.BACKGROUNDS)) {
           api.title();
-          if (state.background !== background) click('[data-option="background"]');
+          while (state.background !== background) click('[data-option="background"]');
           for (const character of game.CHARACTERS) {
             click('[data-character="' + character.id + '"]');
             assert(state.character === character.id, "Character selection failed");
