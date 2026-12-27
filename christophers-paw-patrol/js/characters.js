@@ -1,15 +1,202 @@
 (function () {
   "use strict";
 
-  /* Shared namespace for all classic <script> files of this game. */
-  window.FairmontGame = window.FairmontGame || {};
+  // Character catalog, drawing primitives and character artwork shared by every background.
+  const { FONT, OUTL, BACKGROUNDS } = window.PawPatrolGame;
 
-  // =====================================================================
-  // characters.js - Shared canvas drawing helpers and the artwork for all
-  // 10 characters: Christopher, Elise (Baby Sister), Yeye (Grandpa),
-  // Nainai (Grandma), Chase, Skye, Marshall, Rubble, Rocky and Zuma.
-  // =====================================================================
-  const { FONT, OUTL } = window.FairmontGame;
+  const CHARACTERS = [
+    {
+      id: "christopher",
+      name: "Christopher",
+      human: true,
+      draw: drawChristopher,
+      suit: "#6b7a3a",
+      says: "Hi Christopher! Let's go on an adventure!",
+    },
+    {
+      id: "elise",
+      name: "Elise",
+      human: true,
+      draw: drawElise,
+      suit: "#fff6e5",
+      says: "Hi Elise! Baby sister is ready for an adventure!",
+    },
+    {
+      id: "yeye",
+      name: "Yeye",
+      role: "Grandpa",
+      human: true,
+      draw: drawYeye,
+      suit: "#7a1f2b",
+      says: "Hi Yeye! Grandpa is ready for an adventure!",
+    },
+    {
+      id: "nainai",
+      name: "Nainai",
+      role: "Grandma",
+      human: true,
+      draw: drawNainai,
+      suit: "#c8202c",
+      says: "Hi Nainai! Grandma is ready for an adventure!",
+    },
+    {
+      id: "chase",
+      name: "Chase",
+      fur: "#d9a35f",
+      furDark: "#a8722f",
+      muzzle: "#f6e3bf",
+      ears: "point",
+      ear: "#8a5a24",
+      gear: "cap",
+      gearColor: "#1f4fa3",
+      gearTrim: "#153a7a",
+      suit: "#1f4fa3",
+      suitTrim: "#f2c230",
+      badge: "#f2c230",
+      says: "Chase is on the case!",
+    },
+    {
+      id: "skye",
+      name: "Skye",
+      fur: "#f1d6b0",
+      furDark: "#d9b183",
+      muzzle: "#fff3e0",
+      ears: "flop",
+      ear: "#e3bd8d",
+      gear: "goggles",
+      gearColor: "#f27fb2",
+      gearTrim: "#c9558c",
+      suit: "#f27fb2",
+      suitTrim: "#ffffff",
+      badge: "#f27fb2",
+      says: "Skye is ready to fly!",
+    },
+    {
+      id: "marshall",
+      name: "Marshall",
+      fur: "#fbfbfb",
+      furDark: "#dcdcdc",
+      muzzle: "#ffffff",
+      ears: "flop",
+      ear: "#2b2b2b",
+      gear: "helmet",
+      gearColor: "#e0312b",
+      gearTrim: "#a31d19",
+      suit: "#e0312b",
+      suitTrim: "#f2c230",
+      badge: "#e0312b",
+      spots: true,
+      says: "Marshall is fired up!",
+    },
+    {
+      id: "rubble",
+      name: "Rubble",
+      fur: "#c99a5b",
+      furDark: "#9c7138",
+      muzzle: "#ecd2a6",
+      ears: "flop",
+      ear: "#8a6230",
+      gear: "hardhat",
+      gearColor: "#f5c518",
+      gearTrim: "#c99a08",
+      suit: "#f5c518",
+      suitTrim: "#3a3a3a",
+      badge: "#f5c518",
+      says: "Rubble on the double!",
+    },
+    {
+      id: "rocky",
+      name: "Rocky",
+      fur: "#b9b3a8",
+      furDark: "#8d877c",
+      muzzle: "#e8e2d6",
+      ears: "point",
+      ear: "#6f6a60",
+      gear: "cap",
+      gearColor: "#3f9b4a",
+      gearTrim: "#2b7034",
+      suit: "#3f9b4a",
+      suitTrim: "#f2c230",
+      badge: "#3f9b4a",
+      says: "Rocky, let's go green!",
+    },
+    {
+      id: "zuma",
+      name: "Zuma",
+      fur: "#8a5530",
+      furDark: "#643c1f",
+      muzzle: "#d9b48a",
+      ears: "flop",
+      ear: "#5a341a",
+      gear: "helmet",
+      gearColor: "#f28a1e",
+      gearTrim: "#c4660a",
+      suit: "#f28a1e",
+      suitTrim: "#ffe08a",
+      badge: "#f28a1e",
+      says: "Zuma, let's dive in!",
+    },
+  ];
+  const JINGLES = {
+    christopher: [
+      [523, 0],
+      [659, 0.09],
+      [784, 0.18],
+      [1046, 0.27],
+    ],
+    elise: [
+      [659, 0],
+      [784, 0.09],
+      [988, 0.18],
+      [1319, 0.27],
+    ],
+    yeye: [
+      [392, 0],
+      [494, 0.1],
+      [587, 0.2],
+      [784, 0.3],
+    ],
+    nainai: [
+      [587, 0],
+      [698, 0.1],
+      [880, 0.2],
+      [1175, 0.3],
+    ],
+    chase: [
+      [523, 0],
+      [659, 0.1],
+      [784, 0.2],
+    ],
+    skye: [
+      [880, 0],
+      [1175, 0.1],
+      [1319, 0.2],
+      [1568, 0.3],
+    ],
+    marshall: [
+      [659, 0],
+      [880, 0.12],
+      [659, 0.24],
+      [880, 0.36],
+    ],
+    rubble: [
+      [392, 0],
+      [494, 0.12],
+      [587, 0.24],
+    ],
+    rocky: [
+      [587, 0],
+      [740, 0.09],
+      [880, 0.18],
+      [740, 0.27],
+    ],
+    zuma: [
+      [440, 0],
+      [554, 0.1],
+      [659, 0.2],
+      [880, 0.3],
+    ],
+  };
 
   function rr(g, x, y, w, h, r) {
     g.beginPath();
@@ -1074,22 +1261,6 @@
     g.restore();
   }
   function drawPup(g, cx, feetY, pup, o) {
-    if (pup.id === "elise") {
-      drawElise(g, cx, feetY, o);
-      return;
-    }
-    if (pup.id === "yeye") {
-      drawYeye(g, cx, feetY, o);
-      return;
-    }
-    if (pup.id === "nainai") {
-      drawNainai(g, cx, feetY, o);
-      return;
-    }
-    if (pup.human) {
-      drawChristopher(g, cx, feetY, o);
-      return;
-    }
     const s = o.scale || 1,
       t = o.time || 0,
       moving = !!o.moving,
@@ -1331,28 +1502,27 @@
       circ(g, -11, hy - 22, 2);
       g.fill();
     }
-    if (pup.gear === "goggles") drawSantaHat(g, -2, hy - 27, 0.72, -0.22);
-    else if (pup.gear === "cap") drawSantaHat(g, -3, hy - 27, 0.74, -0.25);
-    else drawSantaHat(g, -2, hy - 29, 0.74, -0.22);
+    if (o.festive) {
+      if (pup.gear === "goggles") drawSantaHat(g, -2, hy - 27, 0.72, -0.22);
+      else if (pup.gear === "cap") drawSantaHat(g, -3, hy - 27, 0.74, -0.25);
+      else drawSantaHat(g, -2, hy - 29, 0.74, -0.22);
+    }
     g.restore();
   }
 
-  Object.assign(window.FairmontGame, {
-    rr,
-    circ,
-    starPath,
-    drawStar,
-    font,
-    outlinedText,
-    label,
-    drawPawIcon,
-    drawBoneShape,
-    drawBadgeShape,
-    drawSantaHat,
-    drawChristopher,
-    drawElise,
-    drawYeye,
-    drawNainai,
-    drawPup,
+  const characterById = (id) => CHARACTERS.find((character) => character.id === id) || CHARACTERS[0];
+  const characterGreeting = (s) => {
+    const greetings = BACKGROUNDS[s.background].greetings || {};
+    return greetings[s.character] || characterById(s.character).says;
+  };
+
+  function drawCharacter(g, x, feetY, character, options) {
+    if (character.draw) character.draw(g, x, feetY, options);
+    else drawPup(g, x, feetY, character, options);
+  }
+
+  Object.assign(window.PawPatrolGame, {
+    CHARACTERS, JINGLES, characterById, characterGreeting, drawCharacter, rr, circ, starPath,
+    drawStar, font, outlinedText, label, drawPawIcon, drawBoneShape, drawBadgeShape
   });
 })();

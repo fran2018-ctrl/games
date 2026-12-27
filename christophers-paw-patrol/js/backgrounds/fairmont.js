@@ -1,32 +1,11 @@
 (function () {
   "use strict";
 
-  /* Shared namespace for all classic <script> files of this game. */
-  window.FairmontGame = window.FairmontGame || {};
-
-  // =====================================================================
-  // scene.js - The Fairmont Hotel San Francisco Christmas scene: lobby
-  // arches, chandeliers, gingerbread house, Nutcracker, Christmas tree,
-  // falling snow, plus every falling item (treats, letters, colours...).
-  // =====================================================================
+  // Fairmont artwork and item definitions. No game rules live in a background.
   const {
-    FONT,
-    OUTL,
-    COLORS,
-    letterColor,
-    GOOD,
-    NAME_LETTERS,
-    rr,
-    circ,
-    starPath,
-    drawStar,
-    font,
-    outlinedText,
-    drawPawIcon,
-    drawBoneShape,
-    drawBadgeShape,
-    label,
-  } = window.FairmontGame;
+    NAME, COLORS, letterColor, BACKGROUNDS, groundY, rr, circ, starPath, drawStar, font,
+    outlinedText, drawBoneShape, label
+  } = window.PawPatrolGame;
 
   function drawSnowflake(g, x, y, r, color) {
     g.save();
@@ -761,7 +740,7 @@
       g.fill();
     }
     const fs = Math.min(30, bw / 11.5);
-    outlinedText(g, "CHRISTOPHER'S", 0, -2, "#fff4d6", "#6e1020", fs, 4);
+    outlinedText(g, NAME.toUpperCase() + "'S", 0, -2, "#fff4d6", "#6e1020", fs, 4);
     outlinedText(g, "FAIRMONT HOTEL CHRISTMAS", 0, fs + 2, "#ffffff", "#6e1020", fs * 0.72, 4);
     g.fillStyle = "#f6e3a1";
     g.strokeStyle = "#b8923c";
@@ -845,13 +824,7 @@
     const bw = Math.min(W - 40, narrow ? 330 : 520);
     const by = s.screen === "play" ? 200 : wTop + wH * 0.45;
     drawFairmontBanner(g, W / 2, Math.max(120, Math.min(by, carpetTop - 250)), bw);
-    for (const f of s.flakes) {
-      f.y += f.v / 60;
-      f.x += Math.sin(time * 1.2 + f.ph) * 0.35;
-      if (f.y > H + 6) {
-        f.y = -6;
-        f.x = Math.random() * W;
-      }
+    for (const f of s.scene.flakes) {
       if (f.gold) {
         g.save();
         g.globalAlpha = 0.8;
@@ -1311,52 +1284,8 @@
     }
     g.restore();
   }
-  function drawItem(g, s, it) {
-    if (it.gone) return;
+  function drawItemArt(g, s, it) {
     const r = it.r;
-    let alpha = 1;
-    const passY = groundY(s) - r * 1.25;
-    if (it.y > passY) alpha *= Math.max(0, 1 - (it.y - passY) / (it.r * 0.9));
-    const bob = Math.sin(s.time * 3 + it.phase) * 3;
-    g.save();
-    g.globalAlpha = alpha;
-    g.translate(it.x, it.y + bob);
-    if (!it.silly) {
-      const halo = g.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 1.9);
-      halo.addColorStop(0, "rgba(255,255,230,0.85)");
-      halo.addColorStop(1, "rgba(255,255,230,0)");
-      g.fillStyle = halo;
-      circ(g, 0, 0, r * 1.9);
-      g.fill();
-    }
-    if (it.kind === "letter" && s.game === "spell" && it.letter === NAME_LETTERS[s.spellIdx]) {
-      const pulse = (Math.sin(s.time * 5 + it.phase) + 1) / 2;
-      g.save();
-      g.strokeStyle = "rgba(255,200,40," + (0.6 + pulse * 0.4) + ")";
-      g.lineWidth = 4;
-      g.setLineDash([8, 7]);
-      g.lineDashOffset = -s.time * 20;
-      circ(g, 0, 0, r * 1.42);
-      g.stroke();
-      g.setLineDash([]);
-      for (let k = 0; k < 4; k++) {
-        const a = s.time * 1.6 + (k * Math.PI) / 2;
-        drawStar(g, Math.cos(a) * r * 1.55, Math.sin(a) * r * 1.55, 5 + pulse * 3, "#fff6b0");
-      }
-      g.restore();
-    }
-    if (it.kind === "color" && s.game === "color" && it.color === s.color) {
-      g.save();
-      g.strokeStyle = "rgba(255,255,255,0.85)";
-      g.lineWidth = 4;
-      g.setLineDash([8, 7]);
-      g.lineDashOffset = -s.time * 20;
-      circ(g, 0, 0, r * 1.5);
-      g.stroke();
-      g.restore();
-    }
-    g.save();
-    g.rotate(Math.sin(s.time * (it.silly ? 3 : 2) + it.phase) * 0.12);
     if (it.kind === "bone") drawFestiveBone(g, r);
     else if (it.kind === "cookie") drawGingerbreadMan(g, r);
     else if (it.kind === "candy") drawCandyCane(g, r);
@@ -1368,46 +1297,55 @@
     else if (it.kind === "chick") drawWinterChick(g, r);
     else if (it.kind === "letter") drawOrnamentLetter(g, r, it.letter);
     else if (it.kind === "color") drawHolidayColorShape(g, r, it.color, it.shape);
-    g.restore();
-    if (it.kind === "color") {
-      const c = COLORS[it.color] || COLORS.red;
-      label(g, c.name, r * 1.6, Math.round(r * 0.62), c.dark);
-    } else if (!it.silly && it.kind !== "letter") {
-      const fill =
-        it.kind === "star" || it.kind === "bone"
-          ? "#b8740a"
-          : it.kind === "gift"
-            ? "#1c6b2a"
-            : it.kind === "candy"
-              ? "#c8202c"
-              : "#8a4a1a";
-      label(g, GOOD[it.kind] || "", r * 1.55, Math.round(r * 0.72), fill);
+  }
+
+  function init(s) {
+    s.scene.flakes = Array.from({ length: Math.max(34, Math.round(s.W / 14)) }, () => ({
+      x: Math.random() * s.W, y: Math.random() * s.H,
+      r: 1.2 + Math.random() * 2.6, v: 14 + Math.random() * 26,
+      ph: Math.random() * 6.28, gold: Math.random() < 0.38,
+    }));
+  }
+  function update(s, dt) {
+    for (const f of s.scene.flakes) {
+      f.y += f.v * dt;
+      f.x += Math.sin(s.time * 1.2 + f.ph) * 21 * dt;
+      if (f.y > s.H + 6) { f.y = -6; f.x = Math.random() * s.W; }
     }
-    g.restore();
   }
 
-  Object.assign(window.FairmontGame, {
-    drawSnowflake,
-    drawBackdrop,
-    drawGingerbreadMan,
-    drawOrnamentLetter,
-    drawHolidayColorShape,
-    drawItem,
-  });
-
-  // Layout helpers shared with js/game.js
-  function pupScale(s) {
-    return s.W < 520 ? 1 : s.W < 900 ? 1.15 : 1.3;
-  }
-  function groundY(s) {
-    return s.H - (s.W < 900 ? 104 : 48);
-  }
-  function spawnY(s) {
-    return s.screen === "play" ? 176 : 150;
-  }
-  function itemRadius(s) {
-    return s.W < 520 ? 30 : s.W < 900 ? 34 : 38;
-  }
-
-  Object.assign(window.FairmontGame, { pupScale, groundY, spawnY, itemRadius });
+  BACKGROUNDS.fairmont = {
+    label: "Fairmont Christmas", festive: true,
+    eyebrow: "PAW PATROL AT THE FAIRMONT HOTEL!",
+    greeting: "Merry Christmas, " + NAME + "! Pick who plays!",
+    location: "at the Fairmont Hotel",
+    celebrationLine: "Merry Christmas, Super Pup " + NAME + "!",
+    cheers: ["Merry Christmas, " + NAME + "!", "Super job, " + NAME + "!", "Ho ho ho, " + NAME + "!"],
+    good: {
+      cookie: { word: "COOKIE", weight: 25 }, candy: { word: "CANDY", weight: 23 },
+      gift: { word: "GIFT", weight: 21 }, star: { word: "STAR", weight: 15 },
+      bone: { word: "BONE", weight: 16 },
+    },
+    silly: ["snowball", "kitten", "tinsel", "chick"],
+    spinning: ["snowball", "tinsel"],
+    obstacleEffects: {
+      snowball: { splash: true, colors: ["#ffffff", "#e6f2ff", "#cfe3f5"] },
+      tinsel: { bells: true },
+    },
+    colorShapes: ["ornament", "gift", "star", "ornament"],
+    classicIcon: "cookie",
+    greetings: {
+      christopher: "Hi Christopher! Let's explore the Fairmont Hotel!",
+      elise: "Hi Elise! Baby sister is ready for the Fairmont Hotel!",
+      yeye: "Hi Yeye! Grandpa is ready for Christmas at the Fairmont Hotel!",
+      nainai: "Hi Nainai! Grandma is ready for Christmas at the Fairmont Hotel!",
+      chase: "Merry Christmas! Chase is on the case!",
+      skye: "Merry Christmas! Skye is ready to fly through the snow!",
+      marshall: "Merry Christmas! Marshall is ready for a jolly rescue!",
+      rubble: "Merry Christmas! Rubble on the double, ho ho ho!",
+      rocky: "Merry Christmas! Rocky, let's go green and jolly!",
+      zuma: "Merry Christmas! Zuma, let's dive into the snow!",
+    },
+    init, update, draw: drawBackdrop, drawItem: drawItemArt,
+  };
 })();

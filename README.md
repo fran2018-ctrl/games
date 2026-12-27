@@ -1,64 +1,94 @@
 # Christopher's Games
 
-Four browser games plus a menu page, organised as a small, editable codebase. There is **no build step** and **no internet connection** needed: every game is plain HTML, CSS and classic JavaScript files.
+Three browser games and a menu page. Everything is plain HTML, CSS and classic JavaScript, with **no build step or internet connection required**.
+
+Christopher's PAW Patrol Rescue combines the former Adventure Bay and Fairmont Christmas games. Pick a background, sound style and preferred voice on its title screen; each option button cycles through the available choices. All ten characters and all three game modes work with either background. The old Fairmont URL opens this game with Christmas selected.
 
 ## Folder structure
 
 ```
 games/
-├── index.html                      Menu page linking to all four games
-├── css/styles.css                  Menu styles
-├── js/menu.js                      Menu TV-remote / keyboard navigation
-├── README.md                       This file
-├── .gitignore
-│
-├── christophers-fairmont-christmas/
-│   ├── index.html                  Page structure (title, play controls, celebration screens)
-│   ├── css/styles.css              Styles, responsive rules, gold Smart TV focus ring
-│   └── js/
-│       ├── config.js               Settings, the 10 characters, modes, colours, text
-│       ├── characters.js           Canvas drawing helpers + art for all 10 characters
-│       ├── scene.js                Fairmont Hotel San Francisco scene, gingerbread house,
-│       │                           Nutcracker, tree, falling snow, falling items
-│       ├── audio.js                Sound effects, sleigh-bell jingles, female British voice
-│       └── game.js                 Game loop, catching, the 3 modes, menus, TV remote controls
-│
+├── index.html                         Menu for the three games
+├── css/styles.css                     Menu styles
+├── js/menu.js                         Menu TV / keyboard navigation
 ├── christophers-paw-patrol/
-│   ├── index.html
-│   ├── css/styles.css
-│   └── js/  config.js · audio.js · render.js · game.js
-│
-├── paw-patrol-buzzword-dodge/
-│   ├── index.html
-│   ├── css/styles.css
-│   └── js/  config.js · audio.js · render.js · game.js
-│
-└── buzzword-dodge/
-    ├── index.html
-    ├── css/styles.css
-    └── js/  config.js · game.js
+│   ├── index.html                     Shared game page and script loading order
+│   ├── css/styles.css                 Fairmont-style menus and responsive layout
+│   └── js/
+│       ├── config.js                  Goals, colors, mode labels and option registries
+│       ├── characters.js              All ten characters, artwork, drawing helpers and jingles
+│       ├── backgrounds/
+│       │   ├── adventure-bay.js       Adventure Bay scenery and item artwork
+│       │   └── fairmont.js            Hotel, Christmas scenery and item artwork
+│       ├── storage.js                 Saved options / progress and import of the two old saves
+│       ├── audio.js                   Shared Web Audio effects and speech
+│       ├── modes.js                   Classic, spelling and color-matching rules
+│       ├── render.js                  Shared canvas HUD, item effects and character animation
+│       ├── input.js                   Mouse, touch, keyboard and onscreen pads
+│       ├── engine.js                  Game state, loop, physics, timers and public actions
+│       └── ui.js                      Character / mode / option buttons and TV navigation
+├── christophers-fairmont-christmas/
+│   └── index.html                     Compatibility link into PAW Patrol Rescue
+├── paw-patrol-buzzword-dodge/           Separate buzzword-dodging game
+├── buzzword-dodge/                     Original buzzword-dodging game
+└── tests/
+    ├── paw-patrol.cjs                  Engine, modes, input, audio and save checks
+    └── paw-patrol.html                 Browser regression checks
 ```
 
 ## Where to edit things
 
-| I want to change... | Edit |
+The paths below are relative to `christophers-paw-patrol/`.
+
+| Change | File |
 | --- | --- |
-| Character names, what they say, colours, goals, mode labels (Fairmont Christmas) | `christophers-fairmont-christmas/js/config.js` (the `PUPS` list holds all 10 characters) |
-| How a character looks (Fairmont Christmas) | `christophers-fairmont-christmas/js/characters.js` (`drawChristopher`, `drawElise`, `drawYeye`, `drawNainai`, `drawPup`) |
-| The hotel background, snow, treats and letters | `christophers-fairmont-christmas/js/scene.js` |
-| Sound effects or the voice | `<game>/js/audio.js` (Fairmont Christmas picks a female British `en-GB` voice) |
-| Game rules, speed, scoring, menus, TV remote keys | `<game>/js/game.js` |
-| Colours, fonts, sizes, layout of the menus | `<game>/css/styles.css` |
-| Buttons and text on the screens | `<game>/index.html` |
+| Player name, goals, colors, mode labels or voice preferences | `js/config.js` |
+| Character names, default greetings, colors, artwork or selection jingles | `js/characters.js` |
+| Background artwork, holiday outfits, item weights / artwork or themed greetings | `js/backgrounds/<background>.js` |
+| Sound effects, sound styles or speech playback | `js/audio.js` |
+| Game rules, learning prompts, badges or round completion | `js/modes.js` |
+| Movement speed, collisions or game lifecycle | `js/engine.js` |
+| Pointer / keyboard handling and touch pads | `js/input.js` |
+| Gameplay HUD, particle rendering, portraits or trophy | `js/render.js` |
+| Menu behavior, option buttons or TV navigation | `js/ui.js` |
+| Menu colors, sizing and layout | `css/styles.css` |
+| Page markup and script order | `index.html` |
 
-### How the files fit together
+### Module boundaries
 
-Each game's `index.html` loads its CSS with `<link rel="stylesheet">` and its JavaScript with classic `<script defer src="js/...">` tags, **in order**. ES modules (`<script type="module">`) are deliberately not used, because browsers block them when a page is opened directly from disk (`file://`).
+Each JavaScript file has its own function scope and exports through `window.PawPatrolGame`. The entry page loads scripts in dependency order with classic `<script defer>` tags, so double-clicking the page still works through `file://`. Keep this order when adding files.
 
-- **Christopher's Fairmont Christmas** shares code through one namespace object, `window.FairmontGame`. Each file adds what it provides, e.g. `window.FairmontGame.PUPS = ...`, and later files read it with `const { PUPS } = window.FairmontGame;`. Each file is wrapped in its own function, so private helpers stay private.
-- **The other three games** were split from their original single files. Their scripts share one scope (top-level `const`/`let`/`function` declarations are visible to the scripts loaded after them), and each declares a namespace object (`window.PawPatrolRescue`, `window.PawPatrolBuzzwordDodge`, `window.BuzzwordDodge`). Keep the `<script>` order in `index.html` as it is.
+`createGame(canvas, onChange, onFrame)` owns one state object and one animation loop. It creates the audio, mode and renderer helpers and binds input. `onChange(state)` updates the menu; `onFrame(state)` draws visible menu portraits using the same loop. The returned instance exposes `api` and `dispose()`; disposal cancels timers / animation, disconnects resize observation and removes gameplay input listeners. `window.PawPatrolGame.api` exposes the running instance's actions and state for browser debugging.
 
-After editing, just reload the page in the browser.
+The background, sound style, voice and character are independent fields on that state. Scene animation data belongs in `state.scene`; game rules belong in `modes.js`. Selecting a background resets its scene without changing the other choices. Controls use Fairmont's short-press glide, hold-to-steer and remote menu navigation, with mouse following available without a click.
+
+### Adding a background
+
+Use one of the existing background files as a reference. Register a new entry in `PawPatrolGame.BACKGROUNDS` and load that file before `storage.js` in the entry page. The Background button automatically includes it.
+
+A background supplies:
+
+- `label`, `eyebrow`, `greeting`, `location`, `celebrationLine` and `cheers` for display text.
+- `festive` to enable the pups' Christmas hats, and optional `greetings` keyed by character ID.
+- `good` items keyed by kind, each with a `word` and spawn `weight`; `silly` obstacle kinds; `spinning` item kinds.
+- `obstacleEffects`, keyed by obstacle kind, with optional `splash`, `bells` and particle `colors`.
+- `colorShapes` and `classicIcon` for learning items and menu previews.
+- `init(state)` to initialize `state.scene`, `update(state, dt)` to animate it, and `draw(context, state)` to paint the backdrop. `dt` is seconds; these methods share the engine's canvas coordinates and layout helpers.
+- `drawItem(context, state, item)` to draw an item centered at the canvas origin using `item.r`. Implement the background's good / silly kinds plus `letter` and `color`. The shared renderer handles positioning, glow, target hints and labels.
+
+Backgrounds reuse the character library and cannot change the catching / learning rules. A new ordinary pup can use the existing drawing code with a new catalog entry. A custom character can provide `draw(context, x, feetY, options)` on its entry; the shared movement, animation timing and game rules continue to apply.
+
+### Audio and saved progress
+
+The Sounds button selects the two existing synthesized jingle styles. The Voice button requests British or American English using voices available on the device. Sound effects, speech and mute use the same helper across backgrounds; there is no continuous soundtrack. Add a sound style's label in `config.js` and its playback behavior in `audio.js`.
+
+The combined save key is `christophers-paw-patrol-v2`. On first use, `storage.js` imports saved choices from the old games, adds their earned badges and retains the higher mission number. It leaves the old save keys intact. Subsequent loads use the combined save. The legacy Fairmont link overrides the selected background while retaining saved sound and voice choices.
+
+### Checks
+
+Run `node tests/paw-patrol.cjs` for deterministic checks of the engine, rendering calls, modes, inputs, speech preferences and saved-progress migration. These use in-memory canvas / browser stubs and do not change your saves.
+
+Start the local server below, then open `http://localhost:8000/tests/paw-patrol.html`. The page checks both backgrounds and all three modes, wrong catches, Endless Play, independent options, character selection, input behavior, timer cleanup, saved-progress import and the old Fairmont URL. It temporarily uses the game's save keys and restores their previous values after the run; let the checks finish before closing the page.
 
 ## Play on this computer
 
@@ -66,7 +96,7 @@ After editing, just reload the page in the browser.
 - Or run a small local web server (the same way GitHub Pages serves the files):
 
   ```
-  cd /Users/DeeDee/apps/games
+  cd /path/to/games
   python3 -m http.server 8000
   ```
 
@@ -96,4 +126,4 @@ Open the GitHub Pages link (below) in the TV's web browser. On the menu and titl
 
 1. In the repository, open **Settings > Pages**.
 2. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose branch **main** and folder **/ (root)**, then click **Save**.
-3. After a minute the site is live at `https://<your-username>.github.io/games/`. The menu links to each game, and each game also has its own link, for example `https://<your-username>.github.io/games/christophers-fairmont-christmas/index.html`.
+3. After a minute the site is live at `https://<your-username>.github.io/games/`. The menu links to each game, and each game also has its own link, for example `https://<your-username>.github.io/games/christophers-paw-patrol/index.html`.

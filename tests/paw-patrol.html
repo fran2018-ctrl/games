@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>PAW Patrol browser checks</title>
+  <h1>PAW Patrol browser checks</h1>
+  <p>Run through a local web server. Existing game saves are restored when the checks finish.</p>
+  <pre id="results">Running…</pre>
+  <iframe id="game-frame" title="Game under test" style="width: 1280px; height: 800px; border: 0"></iframe>
+  <script>
+    (async function () {
+      const frame = document.getElementById("game-frame");
+      const output = document.getElementById("results");
+      const keys = ["christophers-paw-patrol-v2", "christophers-paw-patrol-v1", "christopherFairmontXmasV1"];
+      const previous = keys.map((key) => localStorage.getItem(key));
+      const results = [];
+      const errors = [];
+      const assert = (condition, message) => { if (!condition) throw new Error(message); };
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      let game, api, state, win;
+      const click = (selector) => frame.contentDocument.querySelector(selector).click();
+      const check = (name) => { results.push(name); output.textContent = results.join("\n"); };
+
+      async function load(url = "../christophers-paw-patrol/index.html") {
+        await new Promise((resolve) => { frame.onload = resolve; frame.src = url; });
+        win = frame.contentWindow;
+        win.addEventListener("error", (event) => errors.push(event.message));
+        await sleep(80);
+        game = win.PawPatrolGame;
+        assert(game && game.api, "Game did not initialize");
+        api = game.api;
+        state = api.state;
+      }
+
+      function item(properties = {}) {
+        return {
+          kind: Object.keys(game.BACKGROUNDS[state.background].good)[0],
+          x: state.px, y: game.groundY(state) - 64 * game.characterScale(state),
+          r: game.itemRadius(state), vy: 0, vx: 0, phase: 0, rot: 0, drift: 0,
+          gone: false, pop: 0, bumpCool: 0, silly: false, ...properties,
+        };
+      }
+
+      try {
+        keys.forEach((key) => localStorage.removeItem(key));
+        localStorage.setItem(keys[1], JSON.stringify({ badges: 3, mission: 2, pup: "rocky", muted: true }));
+        localStorage.setItem(keys[2], JSON.stringify({ badges: 5, mission: 4, pup: "elise", muted: true }));
+        await load();
+        assert(state.badges === 8 && state.mission === 4 && state.character === "rocky", "Old progress was not merged");
+        assert(frame.contentDocument.querySelectorAll(".character-card").length === 10, "Expected all ten characters");
+        check("PASS: imports both old saves and exposes all ten characters");
+
+        click('[data-option="soundStyle"]');
+        click('[data-option="voice"]');
+        const sound = state.soundStyle, voice = state.voice;
+        click('[data-option="background"]');
+        assert(state.background === "fairmont" && state.soundStyle === sound && state.voice === voice, "Options are coupled");
+        await load();
+        assert(state.background === "fairmont" && state.badges === 8 && state.voice === voice, "Settings did not survive reload");
+        check("PASS: background, sounds and voice are independent and persist without importing badges twice");
+
+        for (const background of Object.keys(game.BACKGROUNDS)) {
+          api.title();
+          if (state.background !== background) click('[data-option="background"]');
+          for (const character of game.CHARACTERS) {
+            click('[data-character="' + character.id + '"]');
+            assert(state.character === character.id, "Character selection failed");
+          }
+          api.chooseGame("classic");
+          api.start();
+          // Render every item using a real canvas, including less frequent obstacle artwork.
+          const scene = game.BACKGROUNDS[background];
+          const canvas = frame.contentDocument.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          for (const kind of [...Object.keys(scene.good), ...scene.silly, "letter", "color"]) {
+            scene.drawItem(ctx, state, item({ kind, color: "blue", letter: "C", shape: scene.colorShapes[0] }));
+          }
+          state.items = Array.from({ length: game.GOAL }, () => item());
+          await sleep(850);
+          assert(state.caught === game.GOAL && state.screen === "celebrate", background + ": Classic completion failed");
+          check("PASS: " + background + " — characters, item artwork and Classic completion");
+
+          api.title();
+          api.chooseGame("spell");
+          api.start();
+          state.items = [item({ kind: "letter", letter: "Z" })];
+          await sleep(80);
+          assert(state.spellIdx === 0 && state.items[0].bumpCool > 0, "Wrong letter did not nudge");
+          for (const letter of game.NAME_LETTERS) {
+            state.items = [item({ kind: "letter", letter })];
+            await sleep(65);
+          }
+          await sleep(850);
+          assert(state.spellIdx === game.NAME_LETTERS.length && state.screen === "celebrate", background + ": Spelling failed");
+          check("PASS: " + background + " — spelling, wrong-letter feedback and completion");
+
+          api.title();
+          api.chooseGame("color");
+          api.start();
+          const wrong = game.COLOR_KEYS.find((color) => color !== state.color);
+          state.items = [item({ kind: "color", color: wrong, shape: scene.colorShapes[0] })];
+          await sleep(80);
+          assert(state.colorCount === 0 && state.items[0].bumpCool > 0, "Wrong color did not nudge");
+          state.items = Array.from({ length: game.COLOR_GOAL }, () => item({ kind: "color", color: state.color, shape: scene.colorShapes[0] }));
+          await sleep(950);
+          assert(state.colorCount === game.COLOR_GOAL && state.screen === "celebrate", background + ": Color matching failed");
+          check("PASS: " + background + " — color matching, wrong-color feedback and completion");
+        }
+
+        api.title();
+        api.chooseGame("classic");
+        api.endless();
+        api.start();
+        state.items = Array.from({ length: game.GOAL + 1 }, () => item());
+        await sleep(850);
+        assert(state.caught === game.GOAL + 1 && state.screen === "play", "Endless mode stopped");
+        check("PASS: Endless Play continues past ten catches");
+
+        api.start();
+        state.items = [];
+        const start = state.px;
+        win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+        win.dispatchEvent(new win.KeyboardEvent("keyup", { key: "ArrowRight", bubbles: true }));
+        await sleep(220);
+        assert(state.px > start + 25, "Short key press did not glide");
+        const playfield = frame.contentDocument.getElementById("playfield");
+        const rect = playfield.getBoundingClientRect();
+        playfield.dispatchEvent(new win.PointerEvent("pointermove", {
+          pointerType: "mouse", clientX: rect.left + 100, clientY: rect.top + 400, bubbles: true,
+        }));
+        assert(Math.abs(state.targetX - 100) < 2, "Mouse hover did not steer");
+        playfield.dispatchEvent(new win.PointerEvent("pointerdown", {
+          pointerId: 7, pointerType: "touch", clientX: rect.left + 350, clientY: rect.top + 400, bubbles: true,
+        }));
+        win.dispatchEvent(new win.PointerEvent("pointermove", {
+          pointerId: 7, pointerType: "touch", clientX: rect.left + 500, clientY: rect.top + 400,
+        }));
+        assert(Math.abs(state.targetX - 500) < 2, "Touch drag did not steer");
+        win.dispatchEvent(new win.Event("blur"));
+        assert(!state.keys.left && !state.keys.right && state.targetX === null, "Input did not reset on blur");
+        check("PASS: Fairmont short-press gliding, mouse hover, touch drag and focus cleanup");
+
+        // Returning to the menu must cancel delayed completion and speech callbacks.
+        state.endless = false;
+        api.start();
+        state.items = Array.from({ length: game.GOAL }, () => item());
+        await sleep(80);
+        api.title();
+        await sleep(800);
+        assert(state.screen === "title", "A stale completion timer changed screens");
+        const option = frame.contentDocument.querySelector('[data-option="background"]');
+        option.focus();
+        win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+        assert(frame.contentDocument.activeElement !== option, "Remote arrow did not move menu focus");
+        check("PASS: returning to options cancels round timers; remote arrows navigate the menu");
+
+        await load("../christophers-fairmont-christmas/index.html");
+        assert(state.background === "fairmont" && win.location.pathname.includes("christophers-paw-patrol"), "Old Fairmont link failed");
+        check("PASS: old Fairmont URL opens the combined game with Christmas selected");
+        assert(errors.length === 0, errors.join("\n"));
+        document.body.dataset.status = "passed";
+        output.textContent = results.join("\n") + "\nALL CHECKS PASSED";
+      } catch (error) {
+        document.body.dataset.status = "failed";
+        output.textContent = results.join("\n") + "\nFAIL: " + error.stack + "\n" + errors.join("\n");
+      } finally {
+        frame.src = "about:blank";
+        await new Promise((resolve) => { frame.onload = resolve; });
+        keys.forEach((key, i) => {
+          if (previous[i] === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, previous[i]);
+        });
+      }
+    })();
+  </script>
+</html>

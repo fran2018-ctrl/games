@@ -1,106 +1,112 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-    />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <title>Christopher's PAW Patrol Rescue!</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Christopher's PAW Patrol Rescue</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='13' font-size='13'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E" />
     <link rel="stylesheet" href="css/styles.css" />
+    <!-- Classic scripts (no modules) so the game also runs straight from file:// -->
+    <script defer src="js/config.js"></script>
+    <script defer src="js/characters.js"></script>
+    <script defer src="js/backgrounds/adventure-bay.js"></script>
+    <script defer src="js/backgrounds/fairmont.js"></script>
+    <script defer src="js/storage.js"></script>
+    <script defer src="js/audio.js"></script>
+    <script defer src="js/modes.js"></script>
+    <script defer src="js/render.js"></script>
+    <script defer src="js/input.js"></script>
+    <script defer src="js/engine.js"></script>
+    <script defer src="js/ui.js"></script>
   </head>
   <body>
-    <div id="app">
-      <canvas id="game" aria-label="Christopher's PAW Patrol Rescue playfield"></canvas>
+    <noscript
+      >Christopher's PAW Patrol Rescue needs JavaScript. It runs from this file with no server or internet.</noscript
+    >
 
-      <header id="hud">
-        <div id="hud-left">
-          <div id="mission" class="pill">MISSION 1</div>
-          <div id="badges" class="pill" aria-label="PAW Badges earned">
-            <span id="badge-icons"></span><span class="cnt" id="badge-count">0</span>
-          </div>
-        </div>
-        <div id="hud-right">
-          <button id="btn-sfx" class="btn" type="button" aria-pressed="false" aria-label="Toggle sound">
-            🔊 SOUND
+    <div id="game" class="game" data-screen="title">
+      <!-- The selected scene, characters and falling items are drawn here -->
+      <canvas id="playfield" aria-label="Christopher's PAW Patrol Rescue playfield"></canvas>
+
+      <!-- Controls shown while playing -->
+      <div id="play-controls" hidden>
+        <div class="play-buttons">
+          <button type="button" class="pill" data-action="mute" data-where="play" aria-label="Toggle sound">
+            &#128266; SOUND
           </button>
-          <button id="btn-home" class="btn small" type="button" hidden aria-label="Pick a new pup">🐾 PUPS</button>
-        </div>
-      </header>
-
-      <div id="progress-wrap">
-        <div id="progress" aria-label="Treats caught"></div>
-        <div id="color-goal" hidden>
-          <canvas id="color-target" width="96" height="96" aria-hidden="true"></canvas>
-          <div id="color-slots"></div>
-          <span id="color-word" class="cw"></span>
-        </div>
-        <div id="progress-label">Catch 10 Treats for Adventure Bay!</div>
-      </div>
-
-      <div id="pads" hidden>
-        <button id="pad-left" type="button" aria-label="Move left">◀</button>
-        <button id="pad-right" type="button" aria-label="Move right">▶</button>
-      </div>
-
-      <div id="overlay">
-        <div class="panel" id="panel-title">
-          <button id="btn-sfx-title" class="btn small sound-mini" type="button" aria-label="Toggle sound">🔊</button>
-          <p class="kicker">PAW Patrol is on a roll!</p>
-          <h1>CHRISTOPHER'S<small>PAW PATROL RESCUE!</small></h1>
-          <p class="welcome">Hi Christopher! Pick your pup to start!</p>
-
-          <div id="pups" role="radiogroup" aria-label="Choose your pup"></div>
-          <p id="pup-says">Chase is on the case!</p>
-
-          <p class="pick-label mode-label">Pick a game</p>
-          <div id="modes" role="radiogroup" aria-label="Choose a game">
-            <button type="button" class="mode" data-game="classic" role="radio" aria-checked="true">
-              <canvas width="120" height="90" aria-hidden="true"></canvas><span class="mn">CLASSIC</span
-              ><span class="ms">Catch 10 treats</span>
-            </button>
-            <button type="button" class="mode" data-game="spell" role="radio" aria-checked="false">
-              <canvas width="120" height="90" aria-hidden="true"></canvas><span class="mn">SPELL NAME</span
-              ><span class="ms">C-H-R-I-S…</span>
-            </button>
-            <button type="button" class="mode" data-game="color" role="radio" aria-checked="false">
-              <canvas width="120" height="90" aria-hidden="true"></canvas><span class="mn">COLOR MATCH</span
-              ><span class="ms">Find the colors</span>
-            </button>
-          </div>
-
-          <div class="icons-row" id="catch-icons" aria-hidden="true"></div>
-          <div class="icons-row silly" id="silly-icons" aria-hidden="true"></div>
-          <p class="hint">👆 Tap anywhere to send your pup! Catch the treats!</p>
-
-          <div class="row">
-            <button id="btn-start" type="button" class="btn big go">▶ LET'S GO!</button>
-          </div>
-          <button id="btn-endless" class="toggle" type="button" aria-pressed="false">
-            <span class="sw"></span><span id="endless-label">Endless Play: OFF</span>
+          <button type="button" class="pill pill-small" data-action="title" aria-label="Choose a character and game options">
+            &#128062; OPTIONS
           </button>
         </div>
+        <button type="button" id="pad-left" class="pad pad-left" aria-label="Move left">&#9664;</button>
+        <button type="button" id="pad-right" class="pad pad-right" aria-label="Move right">&#9654;</button>
+      </div>
 
-        <div class="panel" id="panel-done" hidden>
-          <h2 id="done-title" class="wiggle">Way to go, Christopher!</h2>
-          <canvas id="trophy" width="440" height="400" aria-hidden="true"></canvas>
-          <div><span class="trophy-line" id="trophy-line">Super Pup Christopher!</span></div>
-          <p class="cele-sub" id="done-sub">Christopher saved the day!</p>
-          <div class="row">
-            <button id="btn-again" type="button" class="btn big sun">▶ PLAY AGAIN!</button>
-            <button id="btn-change" type="button" class="btn big sky">🐾 PICK A NEW PUP</button>
+      <!-- Title screen -->
+      <div id="title-screen" class="overlay">
+        <div class="panel title-panel">
+          <button
+            type="button"
+            class="pill mute-corner"
+            data-tv="mute"
+            data-action="mute"
+            data-where="title"
+            aria-label="Toggle sound"
+          >
+            &#128266;
+          </button>
+          <div class="eyebrow">&#127876; PAW PATROL IS ON A ROLL! &#127876;</div>
+          <div class="title-block">
+            <div class="title-main">CHRISTOPHER'S</div>
+            <div class="title-sub">PAW PATROL RESCUE!</div>
+          </div>
+          <div class="greeting">Hi Christopher! Pick who plays!</div>
+
+          <div id="game-options" class="game-options" role="group" aria-label="Game options"></div>
+
+          <div id="character-grid" class="character-grid" role="radiogroup" aria-label="Choose who plays"></div>
+
+          <div id="character-says" class="character-says"></div>
+          <div class="section-label">PICK A GAME</div>
+          <div id="mode-grid" class="mode-grid" role="radiogroup" aria-label="Choose a game"></div>
+
+          <div class="hint">
+            <span id="hint-text">&#128070; Tap anywhere to send Christopher! Catch the treats!</span
+            ><span class="hint-tv"> &#128250; TV Remote &#9664; &#9654; to move</span>
+          </div>
+
+          <button type="button" class="go-button" data-tv="play" data-action="play">&#9654; LET'S GO!</button>
+
+          <button
+            type="button"
+            id="endless-toggle"
+            class="endless"
+            data-tv="endless"
+            data-action="endless"
+            aria-pressed="false"
+          >
+            <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+            <span id="endless-label">Endless Play: OFF</span>
+          </button>
+          <div class="tv-help">TV Remote Arrows + OK &middot; Mouse &middot; Touch</div>
+        </div>
+      </div>
+
+      <!-- Celebration screen -->
+      <div id="celebrate-screen" class="overlay overlay-dim" hidden>
+        <div class="panel celebrate-panel">
+          <div id="done-title" class="done-title"></div>
+          <canvas class="portrait" data-portrait="trophy" aria-hidden="true"></canvas>
+          <div id="done-line" class="done-line"></div>
+          <div id="done-sub" class="done-sub"></div>
+          <div class="celebrate-buttons">
+            <button type="button" class="again-button" data-tv="again" data-action="again">&#9654; PLAY AGAIN!</button>
+            <button type="button" class="newcharacter-button" data-tv="ctitle" data-action="ctitle">
+              &#128062; CHOOSE CHARACTER &amp; OPTIONS
+            </button>
           </div>
         </div>
       </div>
     </div>
-    <noscript>Christopher's PAW Patrol Rescue needs JavaScript. It runs from this file with no server.</noscript>
-    
-    <!-- Classic scripts (no modules), loaded in order, so the game runs straight from file:// -->
-  <script defer src="js/config.js"></script>
-  <script defer src="js/audio.js"></script>
-  <script defer src="js/render.js"></script>
-  <script defer src="js/game.js"></script>
   </body>
 </html>
