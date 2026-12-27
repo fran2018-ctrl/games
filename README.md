@@ -6,6 +6,8 @@ Three browser games and a menu page. Everything is plain HTML, CSS and classic J
 - [PAW Patrol: AI Buzzword Dodge](paw-patrol-buzzword-dodge/index.html).
 - [AI Buzzword Dodge](buzzword-dodge/index.html).
 
+PAW Patrol Rescue shares its characters and gameplay across three backgrounds: **Adventure Bay**, **Fairmont Christmas**, and **Chinese New Year**. Background, sound style, and voice can be selected independently from its title screen.
+
 ## Repository layout
 
 ```
@@ -13,7 +15,18 @@ games/
 ├── index.html                    Game menu
 ├── css/                          Menu styles
 ├── js/                           Menu navigation
-├── paw-patrol/                   PAW Patrol Rescue: all source, backgrounds, tests and developer docs
+├── paw-patrol/                   PAW Patrol Rescue
+│   ├── index.html               Game entry point and script loading order
+│   ├── README.md                Game architecture and extension guide
+│   ├── actions/                 Movement, items, collisions and game modes
+│   ├── audio/                   Sound presets, playback and speech
+│   ├── backgrounds/             Per-background code and optional styles
+│   ├── characters/              Shared catalog and character artwork
+│   ├── core/                    Configuration, engine and saved progress
+│   ├── input/                   Mouse, keyboard, remote and touch controls
+│   ├── rendering/               Canvas helpers, HUD, portraits and effects
+│   ├── ui/                      Menus and common styles
+│   └── tests/                   Engine and browser checks
 ├── paw-patrol-buzzword-dodge/     Separate PAW Patrol buzzword game
 └── buzzword-dodge/                Original buzzword game
 ```
@@ -30,7 +43,9 @@ To use a local web server, run this from the repository root:
 python3 -m http.server 8000
 ```
 
-Open <http://localhost:8000/>. Sound starts after the first click, tap or key press. PAW Patrol menus support remote arrows and OK / Enter; use Left / Right during play and Back to return to options. Mouse movement steers without clicking, and touch supports tapping and dragging.
+Open <http://localhost:8000/> for the menu or <http://localhost:8000/paw-patrol/> for PAW Patrol Rescue.
+
+In PAW Patrol Rescue, menu arrows and OK / Enter work with a keyboard or TV remote. During play, use Left / Right or A / D to steer, and Back / Escape to return to options. Mouse movement steers without clicking; touch supports tapping, dragging and onscreen buttons. Press M or use the Sound button to toggle audio. Sound starts after a user interaction.
 
 ## Check PAW Patrol Rescue
 
@@ -38,24 +53,12 @@ Open <http://localhost:8000/>. Sound starts after the first click, tap or key pr
 node paw-patrol/tests/engine.cjs
 ```
 
-The dependency-free checks use in-memory browser and canvas APIs. For the browser checks, start the server above and open <http://localhost:8000/paw-patrol/tests/browser.html>. Those checks temporarily use the game's save keys and restore their previous values after the run; let them finish before closing the page.
+This command requires Node.js and no package installation. The checks use in-memory browser and canvas APIs to exercise all backgrounds, characters, modes, controls, audio presets and saved-progress migration; they do not validate the visual layout or audible output.
 
-## Put it on GitHub
+For browser integration checks, start the server above and open <http://localhost:8000/paw-patrol/tests/browser.html>. Those checks temporarily use the game's save keys and restore their previous values after the run; let them finish before closing the page.
 
-1. Create a new repository on GitHub (for example `games`).
-2. Upload the contents of this folder so `index.html` and the game folders are at the top level of the repository, then commit. From the command line, inside this folder:
+## Publishing
 
-   ```
-   git init
-   git add .
-   git commit -m "Add games"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/games.git
-   git push -u origin main
-   ```
+Publish the repository root as a static site. Keep `index.html`, the menu's `css/` and `js/`, and all three game directories together so relative links and assets resolve. There is no generated build output.
 
-## Play from a web link with GitHub Pages
-
-1. In the repository, open **Settings > Pages**.
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose branch **main** and folder **/ (root)**, then click **Save**.
-3. After a minute the site is live at `https://<your-username>.github.io/games/`. The menu links to each game, and each game also has its own link, for example `https://<your-username>.github.io/games/paw-patrol/index.html`.
+For GitHub Pages, publish the root of the branch containing the version you want to deploy. The menu is at the site's base URL, and PAW Patrol Rescue is at `<site-base>/paw-patrol/index.html`.

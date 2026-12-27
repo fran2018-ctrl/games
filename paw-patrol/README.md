@@ -2,11 +2,26 @@
 
 One game with ten shared characters, Classic / Spell Name / Color Match modes, and independent background, sound and voice choices. Everything for this game lives in this directory. The entry point is `index.html`.
 
+## Current options
+
+| Option | Choices |
+| --- | --- |
+| Background | Adventure Bay, Fairmont Christmas, Chinese New Year |
+| Character | Christopher, Elise, Yeye, Nainai, Chase, Skye, Marshall, Rubble, Rocky, Zuma |
+| Mode | Classic: catch ten items, with optional Endless Play; Spell Name: collect the configured name in order; Color Match: catch five objects of the target color |
+| Sounds | Adventure jingles, Christmas jingles, New Year chimes |
+| Voice | British English, American English, British English (gentle) |
+
+The Background, Sounds and Voice buttons cycle through their choices. All characters and modes are available with every background. Character selection changes artwork, greetings and jingles; movement and catching rules are shared.
+
+Direct background links use `index.html?background=adventure-bay`, `index.html?background=fairmont`, or `index.html?background=chinese-new-year`.
+
 ## Directory guide
 
 ```
 paw-patrol/
 ├── index.html                    Page markup and explicit script loading order
+├── README.md                     This guide
 ├── core/
 │   ├── config.js                 Game settings, layout helpers and shared registries
 │   ├── engine.js                 State, game loop, lifecycle and public API
@@ -55,6 +70,8 @@ Each script has its own function scope and exports through `window.PawPatrolGame
 
 The background, sound style, voice and character are independent fields on state. Background animation data belongs in `state.scene`. Selecting a background initializes its scene without changing the other choices.
 
+Input handling in `input/controls.js` records the player's intent; `actions/movement.js` applies movement, and `actions/items.js` handles spawning and collisions. `actions/modes.js` applies each mode's rules and rewards. `rendering/game.js` draws the resulting state, while `rendering/effects.js` updates celebration and feedback effects.
+
 ## Editing and extending
 
 | Change | Location |
@@ -91,12 +108,12 @@ The Chinese New Year scenery was extracted from `lfang/v2`. It reuses Fairmont's
 
 ### Audio and saved progress
 
-Sound styles point to palettes in `audio/presets.js`. New Year chimes share the Fairmont notes, matching the standalone source. Voice presets request the available British or American system voices; the gentle British preset uses rate 0.9 and pitch 1.0. There is no continuous soundtrack.
+Sound styles point to palettes in `audio/presets.js`. New Year chimes share the Fairmont notes, matching the standalone source. Voice presets request the available British or American system voices; the gentle British preset uses rate 0.9 and pitch 1.0. Voice selection falls back to another available English voice when needed. There is no continuous soundtrack.
 
-The save key remains `christophers-paw-patrol-v2`. On first use, `core/storage.js` imports the old saves, adds earned badges and retains the higher mission number. It leaves the old keys intact. A link such as `index.html?background=fairmont` selects an initial background while retaining saved sound and voice choices.
+The save key remains `christophers-paw-patrol-v2`. When there is no combined save, `core/storage.js` imports `christophers-paw-patrol-v1` and `christopherFairmontXmasV1`, adds earned badges and retains the higher mission number. It leaves the old keys intact. Saved preferences include character, background, sound style, voice, mode, mute and Endless Play. A background query parameter overrides the saved background while retaining saved sound and voice choices.
 
 ## Checks
 
-From the repository root, run `node paw-patrol/tests/engine.cjs`. From this directory, run `node tests/engine.cjs`. These checks use a deterministic clock and in-memory canvas / browser APIs, exercise every registered background and mode, and leave your saves untouched.
+From the repository root, run `node paw-patrol/tests/engine.cjs`. From this directory, run `node tests/engine.cjs`. Node.js is required; no package installation is needed. These checks use a deterministic clock and in-memory canvas / browser APIs, exercise every registered background and mode, and leave your saves untouched. They check drawing calls and audio scheduling, not visual appearance or audible output.
 
 For browser checks, serve the repository with `python3 -m http.server 8000` and open <http://localhost:8000/paw-patrol/tests/browser.html>. The page temporarily uses the game save keys and restores them after the run; let it finish before closing the page.
